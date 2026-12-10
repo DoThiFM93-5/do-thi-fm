@@ -43,13 +43,13 @@ window.DTFM_CONFIG = {
   LIVE: {
     title: 'Bản tin sáng Đô Thị FM',
     slot: '8:00 sáng hằng ngày',
-    // TODO: nhóm cập nhật chủ đề của số phát sóng
-    topic: 'Giờ cao điểm ở cửa ngõ phía Đông: đi sớm 15 phút có kịp?',
-    hosts: 'MC: Thành viên 1 & Thành viên 2',            // TODO: nhóm cập nhật tên MC
-    // TODO: nhóm cập nhật – chép file thu âm vào thư mục audio/ và sửa tên file ở đây
+    // Chủ đề và người dẫn của số phát sóng (theo kịch bản bài cuối kì)
+    topic: 'Thứ Bảy 5/12/2026: Festival OCOP ở Nguyễn Huệ, Giải Marathon quanh Thảo Cầm Viên và thi công Metro số 2',
+    hosts: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',
+    // File thu âm bài cuối kì (bản dựng v3 trong CapCut, đã nén 128 kbps)
     audio: 'audio/ban-tin-sang.mp3',
     // Thời lượng dự phòng (giây) khi chưa đọc được file. Khi có file, web tự lấy thời lượng thật.
-    durationFallback: 1410             // 23 phút 30 giây
+    durationFallback: 1433             // 23 phút 53 giây
   },
 
   /* Chế độ phát trực tiếp:
@@ -64,24 +64,29 @@ window.DTFM_CONFIG = {
   /* ---------------- 3. Cấu trúc chương trình + mốc thời gian (giây) ----------------
      start: thời điểm bắt đầu phần đó trong file audio, tính bằng giây.
      Ví dụ 5 phút 30 giây = 330.
-     TODO: nhóm cập nhật mốc thời gian thật khi có file thu âm. */
+     Mốc dưới đây lấy từ dự án CapCut "DoThiFM_dung_v3_nhac_moi" (vị trí nhạc chuyển cảnh của từng scene),
+     khớp với file audio/ban-tin-sang.mp3. Nếu dựng lại bản khác thì cập nhật theo bản mới. */
   SECTIONS: [
-    { code: '01', start: 0,    name: 'Opening',              vi: 'Mở chương trình',
-      desc: 'Nhạc hiệu, MC chào thính giả, giới thiệu chủ đề và câu "hook" giữ chân người nghe.' },
-    { code: '02', start: 90,   name: 'Traffic update',      vi: 'Cập nhật giao thông',
-      desc: 'Các tuyến đang ùn tắc, tai nạn, sự cố, phương án phân luồng và điểm nóng sáng nay.' },
-    { code: '03', start: 300,  name: 'Main story',           vi: 'Nội dung trọng tâm',
-      desc: 'Phóng sự thực địa về một vấn đề giao thông đang được người dân quan tâm.' },
-    { code: '04', start: 600,  name: 'Interview / Voice report', vi: 'Phỏng vấn',
-      desc: 'Ý kiến chuyên gia, người tham gia giao thông, cơ quan chức năng và các soundbite.' },
-    { code: '05', start: 840,  name: 'Listener interaction', vi: 'Tương tác thính giả',
-      desc: 'Đọc phản ánh của thính giả, có cuộc gọi của người dân báo tai nạn về tổng đài.' },
-    { code: '06', start: 1020, name: 'Practical information', vi: 'Thông tin hữu ích',
-      desc: 'Quy định mới, cảnh báo an toàn và mẹo tránh ùn tắc giờ cao điểm.' },
-    { code: '07', start: 1110, name: 'Bài hát',              vi: 'Bài hát trước phần kết',
-      desc: 'Một ca khúc nhẹ nhàng gửi tới người đang trên đường.' },
-    { code: '08', start: 1320, name: 'Closing',              vi: 'Kết chương trình',
-      desc: 'Tóm tắt, nhắc thông tin quan trọng, mời gửi phản ánh và nhạc outro.' }
+    { code: '01', start: 0,    name: 'Opening',               vi: 'Mở chương trình',
+      desc: 'Nhạc hiệu, MC Hà Phương chào thính giả và giới thiệu các điểm nóng giao thông sáng thứ Bảy 5/12.' },
+    { code: '02', start: 85,   name: 'Traffic update',        vi: 'Điểm tin giao thông',
+      desc: 'Điểm nhanh vụ nổ nghi do khí gas gần vòng xoay Hàng Xanh, các tuyến cấm xe phục vụ Festival OCOP, Giải Marathon và thi công Metro số 2.' },
+    { code: '03', start: 142,  name: 'Main story',            vi: 'Điểm nóng Cách Mạng Tháng Tám',
+      desc: 'Chiều lưu thông mới trên trục Cách Mạng Tháng Tám và các hướng di chuyển vào trung tâm.' },
+    { code: '04', start: 273,  name: 'Traffic update',        vi: 'Bình Thạnh, sân bay và các cửa ngõ',
+      desc: 'Mở rộng điểm tin: khu vực Bình Thạnh, sân bay Tân Sơn Nhất và các cửa ngõ phía Tây, phía Nam, TP. Thủ Đức.' },
+    { code: '05', start: 560,  name: 'Quảng cáo',             vi: 'Quảng cáo giữa chương trình',
+      desc: 'Quảng cáo nước tăng lực Sting do nhóm tự thu.' },
+    { code: '06', start: 610,  name: 'Voice report',          vi: 'Festival OCOP: Đồng Khởi, Nguyễn Huệ, Tôn Đức Thắng',
+      desc: 'Phóng viên Minh Khôi kết nối từ khu vực Festival OCOP Việt Nam 2026, có phỏng vấn người dân tại hiện trường.' },
+    { code: '07', start: 817,  name: 'Practical information', vi: 'Giải Marathon: các tuyến đường cần lưu ý',
+      desc: 'Các tuyến hạn chế phương tiện quanh Thảo Cầm Viên và hướng đi thay thế trong hai ngày diễn ra giải.' },
+    { code: '08', start: 975,  name: 'Voice report',          vi: 'Ảnh hưởng của thi công Metro số 2',
+      desc: 'Phóng viên Phúc Thành kết nối từ công trường Metro số 2, có phỏng vấn người tham gia giao thông.' },
+    { code: '09', start: 1098, name: 'Listener interaction',  vi: 'Thính giả phản ánh tại Bình Thạnh',
+      desc: 'Cuộc gọi của anh Minh về tình hình giao thông khu vực Bình Thạnh, sau đó MC đưa ra khuyến cáo.' },
+    { code: '10', start: 1328, name: 'Closing',               vi: 'Tổng hợp thông tin, chào kết',
+      desc: 'Tóm tắt các lưu ý quan trọng trong ngày và nhạc kết chương trình.' }
   ],
 
   /* ---------------- 4. Chương trình đã phát (nghe lại) ----------------
@@ -93,7 +98,18 @@ window.DTFM_CONFIG = {
      - cover: đường dẫn ảnh trong thư mục img/ (để trống '' thì web tự vẽ ảnh bìa)
      - tag: nhãn thể loại ngắn */
   ARCHIVE: [
-    // TODO: nhóm cập nhật – ngày phát và mô tả đang để tạm, sửa lại cho đúng nội dung từng bài
+    // Bài cuối kì – dùng chung file với player trực tiếp
+    {
+      id: 'ban-tin-sang-05-12-2026',
+      title: 'Bản tin sáng 5/12: Festival OCOP, Marathon và Metro số 2',
+      tag: 'Bản tin sáng',
+      date: '2026-12-05',
+      duration: '23:53',
+      description: 'MC Hà Phương cùng phóng viên Minh Khôi, Phúc Thành cập nhật các tuyến cấm xe quanh Festival OCOP, Giải Marathon, công trường Metro số 2 và phản ánh của thính giả tại Bình Thạnh.',
+      audio: 'audio/ban-tin-sang.mp3',
+      cover: ''
+    },
+    // TODO: nhóm cập nhật – ngày phát và mô tả các bài dưới đây đang để tạm, sửa lại cho đúng nội dung từng bài
     {
       id: 'nhip-dap-giao-thong',
       title: 'Nhịp đập Giao thông',

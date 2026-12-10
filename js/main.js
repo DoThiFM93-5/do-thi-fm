@@ -719,12 +719,12 @@
       var total = (CFG.LIVE && CFG.LIVE.durationFallback) || 0;
       steps.innerHTML = secs.map(function (s, i) {
         var end = i + 1 < secs.length ? secs[i + 1].start : total;
-        var isSong = /bài hát/i.test(s.name);
+        var isSong = /bài hát|quảng cáo/i.test(s.name);   // phần nhạc/quảng cáo tô màu khác
         return '<li class="card step' + (isSong ? ' step--song' : '') + '">' +
           '<span class="step__num">' + esc(s.code) + '</span>' +
           '<div><h3>' + esc(s.name) + (s.vi && s.vi !== s.name ? '<small>' + esc(s.vi) + '</small>' : '') + '</h3>' +
           '<p>' + esc(s.desc || '') + '</p>' +
-          '<span class="step__time">' + fmt(s.start) + ' – ' + fmt(end) + ' (dự kiến)</span></div></li>';
+          '<span class="step__time">' + fmt(s.start) + ' – ' + fmt(end) + '</span></div></li>';
       }).join('');
     }
     var team = document.getElementById('team-list');

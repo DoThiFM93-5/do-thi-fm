@@ -534,6 +534,8 @@
   function buildChapters() {
     chaptersEl = document.getElementById('live-chapters');
     if (!chaptersEl) return;
+    var meta = document.getElementById('lineup-meta');   // ví dụ: "10 phần · 23:53"
+    if (meta) meta.textContent = SECTIONS.length + ' phần · ' + U.fmt(Live.duration);
     chaptersEl.innerHTML = SECTIONS.map(function (s, i) {
       return '<li class="chapter" data-i="' + i + '">' +
         '<button type="button" class="chapter__btn" data-chapter="' + i + '">' +

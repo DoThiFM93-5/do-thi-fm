@@ -33,9 +33,9 @@ window.DTFM_CONFIG = {
     onAirHours: 'Phát sóng 24/7',
     // Thông tin bài tập – hiện ở chân trang và trang Giới thiệu
     course: 'Sản xuất chương trình giải trí phát thanh',
-    className: 'Lớp ... – Truyền thông Đa phương tiện', // TODO: nhóm cập nhật tên lớp
-    school: 'Trường ...',                               // TODO: nhóm cập nhật tên trường, khoa
-    lecturer: 'Giảng viên: ...',                        // TODO: nhóm cập nhật tên giảng viên
+    className: 'Sản xuất chương trình giải trí phát thanh_1819',
+    school: 'Đại học Hoa Sen',
+    lecturer: 'Đỗ Minh Trí',
     year: '2026'
   },
 
@@ -330,8 +330,8 @@ window.DTFM_CONFIG = {
     { name: 'Phúc Thành',  role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại công trường Metro số 2 (Scene 7).' },
     { name: 'Quỳnh Anh',   role: 'Biên kịch – Hậu cần',      task: 'Viết kịch bản, mượn micro và đặt phòng thu ở trường.' },
     { name: 'Quỳnh Hương', role: 'Biên kịch',                task: 'Viết kịch bản chương trình.' },
-    { name: 'Minh',        role: 'Biên kịch – Lồng tiếng',   task: 'Viết kịch bản, lồng tiếng quảng cáo Sting.' },   // TODO: nhóm bổ sung họ tên đầy đủ
-    { name: 'Bảo Khang',   role: 'Proposal – Lồng tiếng',    task: 'Làm proposal, thu âm vai thính giả gọi điện phản ánh (Scene 8).' },
+    { name: 'Gia Minh',    role: 'Biên kịch – Lồng tiếng',   task: 'Viết kịch bản, lồng tiếng quảng cáo Sting, thu âm vai thính giả gọi điện báo tình hình (Scene 8).' },
+    { name: 'Bảo Khang',   role: 'Proposal',                 task: 'Làm proposal.' },
     { name: 'Hoàn Vy',     role: 'Proposal – Lồng tiếng',    task: 'Làm proposal, lồng tiếng quảng cáo Sting.' },
     { name: 'Nhật Tiến',   role: 'Website – Dựng âm thanh',  task: 'Làm website, dựng và biên tập bản thu.' }
   ]

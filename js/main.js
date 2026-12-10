@@ -297,7 +297,7 @@
         '</div>' +
         '<div class="footer__bottom">' +
           '<span>© ' + esc(STATION.year || '') + ' ' + esc(STATION.name || '') + ' – kênh phát thanh giả định. Tần số và số liệu mang tính minh họa.</span>' +
-          '<span>Sản phẩm cuối kì môn ' + esc(STATION.course || '') + ' · ' + esc(STATION.className || '') + ' · ' + esc(STATION.school || '') + '</span>' +
+          '<span>Sản phẩm cuối kì · Lớp ' + esc(STATION.className || '') + ' · ' + esc(STATION.school || '') + ' · Giảng viên ' + esc(STATION.lecturer || '') + '</span>' +
         '</div>' +
       '</div>';
   }

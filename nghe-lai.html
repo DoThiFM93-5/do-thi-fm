@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nghe lại – Đô Thị FM 93.5</title>
+  <meta name="description" content="Nghe lại các chương trình đã phát sóng trên Đô Thị FM 93.5 MHz.">
+  <meta name="theme-color" content="#0A1628">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23FFB21E'/%3E%3Cpath d='M8.5 40 L18 21.5 h4 L31.5 40 Z' fill='%230A1628'/%3E%3Cpath d='M13.6 15.5a6.4 6.4 0 0 1 12.8 0' fill='none' stroke='%230A1628' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='15.8' r='2.8' fill='%230A1628'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="replay">
+  <a class="skip-link" href="#main">Bỏ qua, đến nội dung chính</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">Nghe lại</span>
+        <h1>Chương trình đã phát</h1>
+        <p>Tìm theo tên chương trình, chủ đề hoặc ngày phát. Bấm vào ảnh bìa hoặc tên để nghe, trình phát sẽ mở ở cuối trang.</p>
+        <!-- Ô tìm kiếm: lọc ngay khi gõ, không phân biệt dấu -->
+        <form class="yt-search" id="replay-search" role="search" action="nghe-lai.html">
+          <label class="sr-only" for="replay-q">Tìm chương trình</label>
+          <input type="search" id="replay-q" name="q" placeholder="Tìm chương trình…" autocomplete="off" enterkeyhint="search">
+          <button type="submit" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Kết quả">
+      <div class="container">
+        <div class="yt-chips" id="replay-chips" role="group" aria-label="Lọc theo thể loại"></div>
+        <p class="yt-count" id="replay-count" aria-live="polite"></p>
+        <!-- Danh sách lấy từ ARCHIVE trong js/config.js -->
+        <ol class="yt-list" id="replay-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>

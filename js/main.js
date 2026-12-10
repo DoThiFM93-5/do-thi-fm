@@ -93,8 +93,9 @@
     switch (i % 5) {
       case 0: // con đường
         art = '<path d="M0 74h320" stroke="' + ink + '" stroke-opacity=".25" stroke-width="2"/>' +
-          '<path d="M118 180 L154 74 h12 L202 180 Z" fill="' + ink + '" opacity=".88"/>' +
-          '<path d="M160 82v10M160 102v16M160 130v22M160 164v16" stroke="' + c[0] + '" stroke-width="4"/>' +
+          // con đường đặt lệch phải để không đè lên chữ "ĐÔ THỊ FM" ở góc dưới bên trái
+          '<path d="M206 180 L244 74 h12 L294 180 Z" fill="' + ink + '" opacity=".88"/>' +
+          '<path d="M250 82v10M250 102v16M250 130v22M250 164v16" stroke="' + c[0] + '" stroke-width="4"/>' +
           '<circle cx="250" cy="44" r="18" fill="' + ink + '" opacity=".18"/>';
         break;
       case 1: // sóng phát thanh
@@ -215,8 +216,8 @@
   var NAV = [
     { href: 'index.html', label: 'Trang chủ', page: 'home' },
     { href: 'lich-phat-song.html', label: 'Lịch phát sóng', page: 'schedule' },
-    { href: 'tin-giao-thong.html', label: 'Tin giao thông', page: 'news' },
-    { href: 'ban-do.html', label: 'Bản đồ', page: 'map' },
+    { href: 'nghe-lai.html', label: 'Nghe lại', page: 'replay' },
+    { href: 'tin-giao-thong.html', label: 'Tin giao thông', page: 'news' },   // gồm cả bản đồ điểm nóng
     { href: 'gioi-thieu.html', label: 'Giới thiệu', page: 'about' },
     { href: 'lien-he.html', label: 'Liên hệ', page: 'contact' }
   ];
@@ -291,7 +292,7 @@
           '<div><p class="footer__title">Liên hệ</p><div class="footer__contact">' +
             '<span>Hotline: <strong>' + tel + '</strong></span>' +
             '<span>Email: <a href="mailto:' + esc(STATION.email || '') + '">' + esc(STATION.email || '') + '</a></span>' +
-            '<span>' + esc(STATION.address || '') + ' · <a href="ban-do.html#tru-so">Xem bản đồ</a></span>' +
+            '<span>' + esc(STATION.address || '') + ' · <a href="tin-giao-thong.html#tru-so">Xem bản đồ</a></span>' +
             '<span>' + esc(STATION.onAirHours || '') + ' trên ' + esc(STATION.frequencyLabel || '') + '</span>' +
           '</div></div>' +
         '</div>' +
@@ -675,6 +676,14 @@
           '<span><span class="hs-level">' + LEVELS[h.level] + '</span><span class="hs-time">' + esc(h.updated || '') + '</span></span>' +
           '</button></li>';
       }).join('') || '<li class="empty">Không có điểm nào.</li>';
+      // Nút "Xem thêm" (chỉ hiện trên màn hình hẹp, xem CSS .hs-more)
+      if (moreBtn) {
+        var hidden = Math.max(0, items.length - 5);
+        moreBtn.hidden = hidden === 0;
+        var open = !listEl.classList.contains('is-collapsed');
+        moreBtn.textContent = open ? 'Thu gọn danh sách' : 'Xem thêm ' + hidden + ' điểm nóng';
+        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
       if (map) {
         spots.forEach(function (h) {
           var show = current === 'all' || h.level === current;
@@ -706,9 +715,93 @@
         draw();
       });
     }
+    var moreBtn = document.getElementById('hotspot-more');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        var collapse = !listEl.classList.contains('is-collapsed');
+        listEl.classList.toggle('is-collapsed', collapse);
+        draw();
+        if (collapse) listEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
     draw();
-    // Mở từ link "Xem trên bản đồ" (ban-do.html#tru-so) → bay tới trụ sở kênh
+    // Mở từ link "Xem trên bản đồ" (tin-giao-thong.html#tru-so) → bay tới trụ sở kênh
     if (window.location.hash === '#tru-so') setTimeout(focusStation, 400);
+  }
+
+  /* ---------------- Trang Nghe lại (danh sách kiểu kết quả tìm kiếm) ----------------
+     Dữ liệu lấy từ ARCHIVE trong js/config.js. Bấm ảnh bìa hoặc tên chương trình để nghe
+     (trình phát nghe lại ở đáy trang do js/player.js điều khiển). */
+  function plain(s) {
+    // bỏ dấu tiếng Việt để tìm kiếm không phân biệt dấu ("ban tin" khớp "Bản tin")
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  }
+  var NOTE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.6" fill="currentColor"/></svg>';
+  function renderReplayPage() {
+    var listEl = document.getElementById('replay-list');
+    if (!listEl) return;
+    var form = document.getElementById('replay-search');
+    var input = document.getElementById('replay-q');
+    var chipsEl = document.getElementById('replay-chips');
+    var countEl = document.getElementById('replay-count');
+    var all = (CFG.ARCHIVE || []).map(function (it, i) { return { it: it, i: i }; });
+    var today = todayInfo().ms;
+    var tag = 'all';
+    var q = '';
+    try { q = new URLSearchParams(window.location.search).get('q') || ''; } catch (e) { q = ''; }
+    if (input) input.value = q;
+
+    // Chip lọc theo thể loại (lấy từ tag của từng chương trình)
+    var tags = [];
+    all.forEach(function (x) { if (x.it.tag && tags.indexOf(x.it.tag) === -1) tags.push(x.it.tag); });
+    chipsEl.innerHTML = ['all'].concat(tags).map(function (t) {
+      return '<button type="button" class="yt-chip" data-tag="' + esc(t) + '" aria-pressed="' + (t === tag) + '">' + (t === 'all' ? 'Tất cả' : esc(t)) + '</button>';
+    }).join('');
+
+    function rowHTML(x) {
+      var it = x.it;
+      var ms = parseISODate(it.date);
+      var isNew = ms != null && today - ms <= 14 * DAY_MS && today >= ms;
+      var label = 'Nghe lại: ' + it.title;
+      return '<li class="yt-item">' +
+        '<button type="button" class="yt-thumb" data-replay-id="' + esc(it.id) + '" tabindex="-1" aria-hidden="true">' +
+          cover(it, x.i) +
+          '<span class="yt-now"><span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="yt-now__on">Đang phát</span><span class="yt-now__off">Đã tạm dừng</span></span>' +
+          '<span class="yt-hover">' + ICONS.play + '</span>' +
+          '<span class="yt-dur">' + NOTE_ICON + esc(it.duration || '') + '</span>' +
+        '</button>' +
+        '<div class="yt-body">' +
+          '<h2 class="yt-title"><button type="button" data-replay-id="' + esc(it.id) + '" aria-label="' + esc(label) + '">' + esc(it.title) + '</button></h2>' +
+          '<p class="yt-meta">' + esc(it.tag || '') + (it.date ? ' • ' + fmtDate(it.date) : '') + '</p>' +
+          '<p class="yt-channel"><span class="yt-avatar">' + logoSVG() + '</span>' + esc(STATION.name || '') + ' ' + esc(STATION.frequency || '') + '</p>' +
+          '<p class="yt-desc">' + esc(it.description || '') + '</p>' +
+          (isNew ? '<span class="yt-badge">Mới</span>' : '') +
+        '</div></li>';
+    }
+
+    function draw() {
+      var words = plain(q).split(/\s+/).filter(Boolean);
+      var items = all.filter(function (x) {
+        if (tag !== 'all' && x.it.tag !== tag) return false;
+        var hay = plain([x.it.title, x.it.tag, x.it.description, fmtDate(x.it.date)].join(' '));
+        return words.every(function (w) { return hay.indexOf(w) !== -1; });
+      });
+      listEl.innerHTML = items.length ? items.map(rowHTML).join('')
+        : '<li class="empty">Không tìm thấy chương trình nào' + (q ? ' khớp với “' + esc(q) + '”' : '') + '.</li>';
+      if (countEl) countEl.textContent = items.length + ' chương trình' + (q ? ' cho “' + q + '”' : '') + (tag !== 'all' ? ' · ' + tag : '');
+      if (window.DTFM_Player) window.DTFM_Player.Replay.render();   // cập nhật trạng thái "Đang phát"
+    }
+
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); q = input.value.trim(); draw(); });
+    if (input) input.addEventListener('input', function () { q = input.value.trim(); draw(); });
+    chipsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tag]');
+      if (!b) return;
+      tag = b.getAttribute('data-tag');
+      chipsEl.querySelectorAll('[data-tag]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      draw();
+    });
+    draw();
   }
 
   /* ---------------- Trang giới thiệu ---------------- */
@@ -806,6 +899,7 @@
   renderLatestNews();
   renderNewsPage();
   renderSchedulePage();
+  renderReplayPage();
   renderAbout();
   setupContactForm();
   // Bản đồ cần Leaflet (tải qua CDN) – chạy sau khi trang tải xong

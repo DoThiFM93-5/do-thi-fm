@@ -762,7 +762,7 @@
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
         var isCur = !!(this.item && String(b.getAttribute('data-replay-id')) === String(this.item.id));
-        var card = b.closest('.ep');
+        var card = b.closest('.ep, .yt-item');   // thẻ ở trang chủ hoặc dòng ở trang Nghe lại
         if (card) { card.classList.toggle('is-active', isCur); card.classList.toggle('is-playing', isCur && playing); }
         var lbl = b.querySelector('.btn__label');
         if (lbl) setText(lbl, isCur && playing ? 'Đang phát' : (isCur ? 'Tiếp tục nghe' : 'Nghe lại'));
@@ -807,7 +807,7 @@
           '<button type="button" class="ctrl ctrl--play" data-role="play" aria-label="Phát">' + ICON.play + '</button>' +
           '<button type="button" class="btn btn--primary btn--sm dock__resume" data-role="resume" hidden>' + ICON.play + 'Tiếp tục nghe</button>' +
         '</div>' +
-        '<a class="btn btn--ghost btn--sm" href="index.html#da-phat" data-when="ended">Nghe chương trình khác</a>' +
+        '<a class="btn btn--ghost btn--sm" href="nghe-lai.html" data-when="ended">Nghe chương trình khác</a>' +
         '<button type="button" class="ctrl ctrl--ghost" data-role="close" aria-label="Đóng trình phát">' + ICON.close + '</button>' +
       '</div>';
 

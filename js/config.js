@@ -323,13 +323,16 @@ window.DTFM_CONFIG = {
   ],
 
   /* ---------------- 9. Nhóm thực hiện ----------------
-     TODO: nhóm cập nhật tên thành viên, vai trò, phần việc. */
+     Theo bảng phân công trong kịch bản "[Radio] Final assignment". */
   TEAM: [
-    { name: 'Thành viên 1', role: 'Trưởng nhóm – Biên tập', task: 'Lên kịch bản tổng, duyệt nội dung, điều phối nhóm.' },
-    { name: 'Thành viên 2', role: 'MC dẫn chương trình', task: 'Dẫn Opening, Traffic update và Closing.' },
-    { name: 'Thành viên 3', role: 'Phóng viên thực địa', task: 'Thực hiện phóng sự, ghi âm hiện trường.' },
-    { name: 'Thành viên 4', role: 'Phỏng vấn – Voice report', task: 'Liên hệ khách mời, phỏng vấn, cắt soundbite.' },
-    { name: 'Thành viên 5', role: 'Kỹ thuật âm thanh', task: 'Thu âm, dựng, mix nhạc hiệu và hiệu ứng.' },
-    { name: 'Thành viên 6', role: 'Tương tác & Web', task: 'Kịch bản cuộc gọi thính giả, thiết kế website.' }
+    { name: 'Hà Phương',   role: 'MC dẫn chương trình',      task: 'Thu âm toàn bộ phần dẫn, kiểm soát chất lượng âm thanh.' },
+    { name: 'Minh Khôi',   role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại khu vực Festival OCOP (Scene 5).' },
+    { name: 'Phúc Thành',  role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại công trường Metro số 2 (Scene 7).' },
+    { name: 'Quỳnh Anh',   role: 'Biên kịch – Hậu cần',      task: 'Viết kịch bản, mượn micro và đặt phòng thu ở trường.' },
+    { name: 'Quỳnh Hương', role: 'Biên kịch',                task: 'Viết kịch bản chương trình.' },
+    { name: 'Minh',        role: 'Biên kịch – Lồng tiếng',   task: 'Viết kịch bản, lồng tiếng quảng cáo Sting.' },   // TODO: nhóm bổ sung họ tên đầy đủ
+    { name: 'Bảo Khang',   role: 'Proposal – Lồng tiếng',    task: 'Làm proposal, thu âm vai thính giả gọi điện phản ánh (Scene 8).' },
+    { name: 'Hoàn Vy',     role: 'Proposal – Lồng tiếng',    task: 'Làm proposal, lồng tiếng quảng cáo Sting.' },
+    { name: 'Nhật Tiến',   role: 'Website – Dựng âm thanh',  task: 'Làm website, dựng và biên tập bản thu.' }
   ]
 };

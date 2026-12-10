@@ -162,12 +162,15 @@ window.DTFM_CONFIG = {
     }
   ],
 
-  /* ---------------- 5. Tin nhanh chạy ngang (ticker) – dữ liệu minh họa ---------------- */
+  /* ---------------- 5. Tin nhanh chạy ngang (ticker) ----------------
+     Theo nội dung Bản tin sáng thứ Bảy 5/12/2026 (bài cuối kì). */
   TICKER: [
-    'Cầu Sài Gòn hướng về trung tâm đông xe, tốc độ trung bình dưới 15 km/h',
-    'Nút giao An Phú: phân luồng xe tải từ 6:00 đến 9:00',
-    'Va chạm giữa xe máy và ô tô trên đường Cộng Hòa, một làn bị chiếm dụng',
-    'Mưa lớn dự báo chiều nay, đường Nguyễn Hữu Cảnh có thể ngập cục bộ',
+    'Nổ nghi do khí gas tại hẻm 294 Xô Viết Nghệ Tĩnh, gần vòng xoay Hàng Xanh: 6 người bị thương, xe qua khu vực cần giảm tốc',
+    'Festival OCOP: tạm ngưng lưu thông Nguyễn Huệ (Lê Thánh Tôn – Tôn Đức Thắng) và Lê Lợi (Pasteur – Đồng Khởi) đến 18:00 ngày 6/12',
+    'Giải Marathon: cấm xe Lê Duẩn, Nguyễn Bỉnh Khiêm quanh Thảo Cầm Viên đến 13:00 ngày 6/12; khách tham quan vào cổng Nguyễn Thị Minh Khai',
+    'Metro số 2: Cách Mạng Tháng Tám (Nguyễn Du → Nguyễn Thị Minh Khai) chỉ lưu thông một chiều, không đi ngược chiều',
+    'Sáng mai 6/12, từ 3:15: xe máy không đi làn xe máy Võ Văn Kiệt đoạn Cao Văn Lầu – hầm sông Sài Gòn, rẽ Cao Văn Lầu – Phạm Đình Hổ',
+    'Sân bay Tân Sơn Nhất: ô tô cá nhân đón khách ga T1 vào làn B hoặc C; đón khách ga T3 gửi xe tại nhà xe PNA',
     'Hotline phản ánh giao thông Đô Thị FM: 0901 234 567',
     'Bản tin sáng phát lúc 8:00 hằng ngày trên FM 93.5 MHz'
   ],
@@ -272,54 +275,106 @@ window.DTFM_CONFIG = {
     ]
   },
 
-  /* ---------------- 7. Tin giao thông – DỮ LIỆU MINH HỌA ----------------
-     type: 'un-tac' | 'tai-nan' | 'phan-luong' | 'canh-bao' */
+  /* ---------------- 7. Tin giao thông ----------------
+     Theo kịch bản và bản thu Bản tin sáng thứ Bảy 5/12/2026 (bài cuối kì).
+     Đây là tình huống của bài tập, không phải tin giao thông thời gian thực.
+     type: 'un-tac' | 'tai-nan' | 'phan-luong' | 'canh-bao'
+     section: mã phần trong SECTIONS ('01'…'10') – web hiện nút "Nghe trong bản tin" phát đúng đoạn đó */
   NEWS: [
-    { type: 'un-tac', time: '07:42', title: 'Ùn ứ kéo dài trên cầu Sài Gòn hướng vào trung tâm',
-      place: 'Cầu Sài Gòn – Điện Biên Phủ', desc: 'Dòng xe nối dài khoảng 1,5 km, xe máy di chuyển chậm. Nên đi vòng qua cầu Thủ Thiêm 2 hoặc hầm sông Sài Gòn.' },
-    { type: 'tai-nan', time: '07:30', title: 'Va chạm giữa xe máy và ô tô trên đường Cộng Hòa',
-      place: 'Cộng Hòa – gần cầu vượt Hoàng Hoa Thám', desc: 'Một làn đường hướng ra sân bay bị chiếm dụng. Lực lượng chức năng đang có mặt điều tiết.' },
-    { type: 'phan-luong', time: '06:00', title: 'Cấm xe tải qua nút giao An Phú giờ cao điểm sáng',
-      place: 'Nút giao An Phú – Xa lộ Hà Nội', desc: 'Từ 6:00 đến 9:00, xe tải trên 2,5 tấn đi theo hướng Vành đai 2. Xe máy đi đúng làn dành riêng.' },
-    { type: 'canh-bao', time: '07:15', title: 'Dự báo mưa lớn chiều nay, nguy cơ ngập cục bộ',
-      place: 'Nguyễn Hữu Cảnh, Ung Văn Khiêm', desc: 'Người đi đường nên chuẩn bị áo mưa, tránh đi vào đoạn trũng và không dừng xe dưới cây lớn.' },
-    { type: 'un-tac', time: '07:20', title: 'Vòng xoay Hàng Xanh đông xe từ bốn hướng',
-      place: 'Vòng xoay Hàng Xanh', desc: 'Xe máy dồn ứ trên Xô Viết Nghệ Tĩnh và Điện Biên Phủ. Đèn tín hiệu hoạt động bình thường.' },
-    { type: 'tai-nan', time: '06:50', title: 'Xe container hỏng giữa đường, gây kẹt xe Quốc lộ 1',
-      place: 'Quốc lộ 1 – gần bến xe Miền Tây', desc: 'Xe đang được cứu hộ kéo vào lề. Dự kiến thông xe trong 30 phút tới.' },
-    { type: 'phan-luong', time: '05:30', title: 'Rào chắn thi công một phần đường Lê Văn Việt',
-      place: 'Lê Văn Việt – khu vực Thủ Đức', desc: 'Thu hẹp còn hai làn mỗi chiều trong thời gian thi công cống thoát nước, kéo dài đến cuối tháng.' },
-    { type: 'canh-bao', time: '06:10', title: 'Nhắc nhở: không dừng đỗ trên cầu để chụp ảnh',
-      place: 'Cầu Ba Son (cầu Thủ Thiêm 2)', desc: 'Dừng xe trên cầu dễ gây va chạm liên hoàn, nhất là giờ cao điểm sáng và chiều.' },
-    { type: 'un-tac', time: '07:05', title: 'Ngã tư Bảy Hiền chậm, xe buýt trễ chuyến',
-      place: 'Ngã tư Bảy Hiền – Cách Mạng Tháng Tám', desc: 'Công trình metro số 2 thu hẹp mặt đường. Các tuyến xe buýt qua khu vực trễ 10–15 phút.' },
-    { type: 'phan-luong', time: '05:45', title: 'Đóng hầm sông Sài Gòn hướng Thủ Đức để bảo trì đêm nay',
-      place: 'Hầm sông Sài Gòn', desc: 'Từ 23:00 đến 4:00 sáng mai, xe đi qua cầu Thủ Thiêm hoặc cầu Ba Son.' },
-    { type: 'tai-nan', time: '07:48', title: 'Hai xe máy va chạm tại giao lộ Phan Văn Trị – Nguyễn Oanh',
-      place: 'Phan Văn Trị – Nguyễn Oanh, Gò Vấp', desc: 'Không có thương vong nghiêm trọng. Giao thông đã trở lại bình thường sau 20 phút.' },
-    { type: 'canh-bao', time: '06:30', title: 'Sương mù nhẹ trên cao tốc TP.HCM – Long Thành',
-      place: 'Cao tốc TP.HCM – Long Thành – Dầu Giây', desc: 'Tầm nhìn giảm, tài xế bật đèn chiếu gần và giữ khoảng cách an toàn.' }
+    { type: 'tai-nan', time: '05:20', section: '02', title: 'Nổ nghi do khí gas trong hẻm 294 Xô Viết Nghệ Tĩnh, 6 người bị thương',
+      place: 'Hẻm 294 Xô Viết Nghệ Tĩnh, phường Thạnh Mỹ Tây (gần vòng xoay Hàng Xanh)',
+      desc: 'Rạng sáng nay, căn nhà bị hư hại nghiêm trọng, nhiều công trình lân cận bị ảnh hưởng. Lực lượng chức năng đang xử lý hiện trường; người đi đường quan sát biển báo, không dừng xe theo dõi vụ việc.' },
+    { type: 'un-tac', time: '07:52', section: '09', title: 'Thính giả phản ánh: Xô Viết Nghệ Tĩnh chậm gần khu vực xảy ra sự cố',
+      place: 'Xô Viết Nghệ Tĩnh – đoạn gần hẻm 294, hướng ra vòng xoay Hàng Xanh',
+      desc: 'Anh Minh, người dân sống gần hiện trường, cho biết xe phải giảm tốc vì phương tiện chức năng ra vào. Tuyến đường không bị chặn hoàn toàn. Nhường lối cho xe làm nhiệm vụ; nếu không cần thiết, nên chọn lộ trình khác.' },
+    { type: 'phan-luong', time: '06:00', section: '06', title: 'Tạm ngưng lưu thông Nguyễn Huệ và Lê Lợi phục vụ Festival OCOP Việt Nam 2026',
+      place: 'Nguyễn Huệ (Lê Thánh Tôn – Tôn Đức Thắng) · Lê Lợi (Pasteur – Đồng Khởi)',
+      desc: 'Áp dụng từ 17:00 ngày 3/12 đến 18:00 ngày 6/12/2026. Lộ trình thay thế: Lê Duẩn – Công xã Paris – Đồng Khởi – Tôn Đức Thắng – Nguyễn Tất Thành; Đồng Khởi – Lê Thánh Tôn – Pasteur; Trần Hưng Đạo – Hàm Nghi – Hồ Tùng Mậu – Võ Văn Kiệt – Tôn Đức Thắng.' },
+    { type: 'un-tac', time: '07:45', section: '06', title: 'Khu vực chợ Bến Thành đông xe và người đi bộ sáng cuối tuần',
+      place: 'Chợ Bến Thành – Lê Lợi, Hàm Nghi',
+      desc: 'Phóng viên Minh Khôi ghi nhận lượng xe và khách đi bộ về trung tâm tăng. Khi tiếp cận Lê Lợi, Nguyễn Huệ, chú ý không đi vào các đoạn đang cấm xe phục vụ Festival.' },
+    { type: 'phan-luong', time: '06:05', section: '07', title: 'Cấm xe Lê Duẩn, Nguyễn Bỉnh Khiêm quanh Thảo Cầm Viên phục vụ Giải Marathon',
+      place: 'Lê Duẩn (Đinh Tiên Hoàng – Nguyễn Bỉnh Khiêm) · Nguyễn Bỉnh Khiêm (Nguyễn Thị Minh Khai – Nguyễn Hữu Cảnh)',
+      desc: 'Từ 0:00 ngày 5/12 đến 13:00 ngày 6/12, khu vực xuất phát của Giải Marathon Quốc tế TP.HCM Techcombank lần thứ 9. Khách tham quan Thảo Cầm Viên vào bằng cổng đường Nguyễn Thị Minh Khai.' },
+    { type: 'canh-bao', time: '07:30', section: '07', title: 'Sáng mai 6/12: xe máy không đi làn xe máy Võ Văn Kiệt hướng về trung tâm',
+      place: 'Đại lộ Võ Văn Kiệt, đoạn Cao Văn Lầu – hầm sông Sài Gòn (chiều Quận 6 cũ về Quận 1 cũ)',
+      desc: 'Từ 3:15 đến khi vận động viên cự ly 42 km đi qua hết. Xe máy rẽ trái vào Cao Văn Lầu, đi Phạm Đình Hổ rồi chọn tuyến phù hợp vào trung tâm. Hôm nay 5/12 có chạy thiếu nhi buổi sáng và cự ly 5 km buổi chiều.' },
+    { type: 'canh-bao', time: '07:32', section: '07', title: 'Ngày 6/12: hạn chế nút giao Trần Bạch Đằng – N12, gần đích Marathon',
+      place: 'Công viên bờ sông Sài Gòn, TP. Thủ Đức',
+      desc: 'Từ 2:45 đến 7:15. Muốn đến công viên: cầu Ba Son – R12 – Tố Hữu – N12, hoặc cầu Thủ Thiêm – Nguyễn Cơ Thạch – Tố Hữu – N12. Đi theo hướng dẫn của lực lượng chức năng.' },
+    { type: 'phan-luong', time: '06:10', section: '03', title: 'Cách Mạng Tháng Tám một chiều đoạn Nguyễn Du – Nguyễn Thị Minh Khai',
+      place: 'Cách Mạng Tháng Tám – khu vực ga Tao Đàn (thi công Metro số 2)',
+      desc: 'Chỉ đi theo hướng Nguyễn Du → Nguyễn Thị Minh Khai. Hướng ngược lại: Cách Mạng Tháng Tám – Nguyễn Thị Minh Khai – Huyền Trân Công Chúa – Thủ Khoa Huân – Lê Thánh Tôn – Phạm Hồng Thái. Vào trung tâm có thể cân nhắc Võ Văn Tần, hoặc Nguyễn Trãi – Ngã sáu Phù Đổng – Lý Tự Trọng.' },
+    { type: 'phan-luong', time: '06:15', section: '03', title: 'Nguyễn Thị Minh Khai một chiều đoạn Cao Thắng – Huyền Trân Công Chúa',
+      place: 'Nguyễn Thị Minh Khai – gần công viên Tao Đàn',
+      desc: 'Chỉ đi theo hướng Cao Thắng → Huyền Trân Công Chúa. Hướng ngược lại: Trương Định hoặc Bà Huyện Thanh Quan, qua Nguyễn Đình Chiểu hoặc Võ Văn Tần, rồi Cao Thắng – Nguyễn Thị Minh Khai.' },
+    { type: 'un-tac', time: '07:48', section: '08', title: 'Giao lộ Cách Mạng Tháng Tám – Nguyễn Thị Minh Khai chậm vì rào chắn Metro số 2',
+      place: 'Giao lộ Cách Mạng Tháng Tám – Nguyễn Thị Minh Khai',
+      desc: 'Phóng viên Phúc Thành ghi nhận biển báo và hướng lưu thông đã thay đổi. Chú ý chiều đi, giảm tốc độ, không chuyển hướng đột ngột. Đi ngược chiều trên đường một chiều có thể bị phạt 4–6 triệu đồng (Nghị định 168/2024).' },
+    { type: 'un-tac', time: '07:40', section: '04', title: 'Đông xe hướng vào sân bay qua Lăng Cha Cả, Cộng Hòa',
+      place: 'Lăng Cha Cả – vòng xoay Hoàng Văn Thụ – Cộng Hòa, Trường Sơn',
+      desc: 'Xe đưa đón tăng ở các hướng vào nhà ga T3. Ga quốc nội T1: ô tô cá nhân đón khách vào làn B hoặc C, không dừng ở làn A, D. Ga T3: gửi xe tại nhà xe PNA để chờ đón, không dừng trước sảnh.' },
+    { type: 'canh-bao', time: '07:35', section: '04', title: 'Vòng xoay Hàng Xanh nhiều luồng xe nhập, tách làn',
+      place: 'Vòng xoay Hàng Xanh, Bình Thạnh',
+      desc: 'Mật độ xe đáng kể ở các hướng. Chọn làn từ sớm, tránh chuyển hướng đột ngột và làm theo hướng dẫn của lực lượng điều tiết.' },
+    { type: 'un-tac', time: '07:38', section: '04', title: 'Dồn xe nút giao Nguyễn Hữu Thọ – Nguyễn Văn Linh hướng Nhà Bè về trung tâm',
+      place: 'Nguyễn Hữu Thọ – Nguyễn Văn Linh, cầu Kênh Tẻ',
+      desc: 'Có thể đi Lê Văn Lương – cầu Rạch Đỉa ra Nguyễn Văn Linh, hoặc đường Nguyễn Bình. Từ Quận 7 cũ về Quận 4, cân nhắc cầu Tân Thuận thay cầu Kênh Tẻ. Không dừng đỗ ở đầu cầu.' },
+    { type: 'canh-bao', time: '07:25', section: '04', title: 'Cửa ngõ phía Tây: chú ý các giao lộ Kinh Dương Vương, Võ Văn Kiệt',
+      place: 'Kinh Dương Vương – đại lộ Võ Văn Kiệt (Bình Tân, Quận 6 cũ)',
+      desc: 'Nhiều xe tải, xe buýt chuyển hướng. Lộ trình thay thế: An Dương Vương – đường số 7 – Tên Lửa; chiều ngược lại: Hồ Học Lãm – Võ Văn Kiệt – An Dương Vương.' }
   ],
 
-  /* ---------------- 8. Điểm nóng trên bản đồ – DỮ LIỆU MINH HỌA ----------------
-     level: 'thong-thoang' | 'dong' | 'un-tac'
+  /* ---------------- 8. Điểm nóng trên bản đồ ----------------
+     Theo Bản tin sáng 5/12/2026. Tọa độ là vị trí gần đúng.
+     level: 'un-tac' | 'cam-xe' | 'dong' | 'thong-thoang'
+     section: mã phần trong SECTIONS – popup trên bản đồ có nút nghe đúng đoạn đó
      lat, lng: tọa độ (có thể lấy bằng cách bấm chuột phải trên Google Maps) */
   HOTSPOTS: [
-    { name: 'Cầu Sài Gòn', road: 'Xa lộ Hà Nội – Điện Biên Phủ', level: 'un-tac', lat: 10.7983, lng: 106.7268, note: 'Hướng vào trung tâm kẹt dài khoảng 1,5 km.', updated: '07:42' },
-    { name: 'Vòng xoay Hàng Xanh', road: 'Xô Viết Nghệ Tĩnh – Điện Biên Phủ', level: 'un-tac', lat: 10.8018, lng: 106.7112, note: 'Xe máy dồn ứ từ bốn hướng.', updated: '07:20' },
-    { name: 'Nút giao An Phú', road: 'Xa lộ Hà Nội – Mai Chí Thọ', level: 'dong', lat: 10.8019, lng: 106.7476, note: 'Đang phân luồng xe tải, xe máy đi chậm.', updated: '07:35' },
-    { name: 'Ngã tư Bảy Hiền', road: 'Cách Mạng Tháng Tám – Hoàng Văn Thụ', level: 'un-tac', lat: 10.7930, lng: 106.6531, note: 'Mặt đường thu hẹp do công trình metro.', updated: '07:05' },
-    { name: 'Vòng xoay Lăng Cha Cả', road: 'Hoàng Văn Thụ – Cộng Hòa', level: 'dong', lat: 10.8010, lng: 106.6596, note: 'Đông xe hướng ra sân bay Tân Sơn Nhất.', updated: '07:25' },
-    { name: 'Cộng Hòa – Hoàng Hoa Thám', road: 'Đường Cộng Hòa', level: 'dong', lat: 10.8018, lng: 106.6480, note: 'Va chạm giao thông, một làn bị chiếm dụng.', updated: '07:30' },
-    { name: 'Ngã sáu Gò Vấp', road: 'Nguyễn Oanh – Quang Trung – Nguyễn Kiệm', level: 'dong', lat: 10.8262, lng: 106.6790, note: 'Xe đông nhưng vẫn di chuyển được.', updated: '07:40' },
-    { name: 'Cầu Bình Triệu', road: 'Quốc lộ 13', level: 'thong-thoang', lat: 10.8232, lng: 106.7142, note: 'Lưu thông bình thường.', updated: '07:38' },
-    { name: 'Ngã tư Thủ Đức', road: 'Xa lộ Hà Nội – Võ Văn Ngân', level: 'dong', lat: 10.8493, lng: 106.7740, note: 'Đông xe hướng về cầu Rạch Chiếc.', updated: '07:33' },
-    { name: 'Vòng xoay Phú Lâm', road: 'Hồng Bàng – Kinh Dương Vương', level: 'thong-thoang', lat: 10.7524, lng: 106.6344, note: 'Lưu thông ổn định.', updated: '07:28' },
-    { name: 'Nút giao An Lạc', road: 'Quốc lộ 1 – Kinh Dương Vương', level: 'un-tac', lat: 10.7400, lng: 106.6170, note: 'Xe container hỏng, đang cứu hộ.', updated: '06:50' },
-    { name: 'Cầu Kênh Tẻ', road: 'Nguyễn Hữu Thọ', level: 'thong-thoang', lat: 10.7518, lng: 106.7008, note: 'Lưu thông bình thường.', updated: '07:22' },
-    { name: 'Nguyễn Văn Linh – Nguyễn Hữu Thọ', road: 'Khu vực Nam Sài Gòn', level: 'dong', lat: 10.7337, lng: 106.7012, note: 'Đông xe hướng vào trung tâm.', updated: '07:18' },
-    { name: 'Hầm sông Sài Gòn', road: 'Đại lộ Võ Văn Kiệt – Mai Chí Thọ', level: 'thong-thoang', lat: 10.7670, lng: 106.7097, note: 'Thông thoáng. Đóng hướng Thủ Đức từ 23:00 đêm nay.', updated: '07:10' },
-    { name: 'Nguyễn Hữu Cảnh', road: 'Đoạn chân cầu Thủ Thiêm 2', level: 'dong', lat: 10.7880, lng: 106.7175, note: 'Đông xe, có nguy cơ ngập khi mưa lớn.', updated: '07:15' }
+    { name: 'Hẻm 294 Xô Viết Nghệ Tĩnh', road: 'Gần vòng xoay Hàng Xanh, Bình Thạnh', level: 'un-tac', section: '09', lat: 10.8032, lng: 106.7118,
+      note: 'Hiện trường vụ nổ nghi do khí gas. Xe chức năng ra vào, xe qua lại phải giảm tốc.', updated: '07:52' },
+    { name: 'Vòng xoay Hàng Xanh', road: 'Xô Viết Nghệ Tĩnh – Điện Biên Phủ', level: 'dong', section: '04', lat: 10.8014, lng: 106.7114,
+      note: 'Nhiều luồng xe nhập, tách làn. Chọn làn từ sớm.', updated: '07:35' },
+    { name: 'Nguyễn Huệ', road: 'Đoạn Lê Thánh Tôn – Tôn Đức Thắng', level: 'cam-xe', section: '06', lat: 10.7730, lng: 106.7046,
+      note: 'Tạm ngưng lưu thông phục vụ Festival OCOP, đến 18:00 ngày 6/12.', updated: '06:00' },
+    { name: 'Lê Lợi', road: 'Đoạn Pasteur – Đồng Khởi', level: 'cam-xe', section: '06', lat: 10.7751, lng: 106.7018,
+      note: 'Tạm ngưng lưu thông phục vụ Festival OCOP, đến 18:00 ngày 6/12.', updated: '06:00' },
+    { name: 'Khu vực chợ Bến Thành', road: 'Lê Lợi – Hàm Nghi', level: 'dong', section: '06', lat: 10.7725, lng: 106.6985,
+      note: 'Đông xe và người đi bộ về trung tâm sáng cuối tuần.', updated: '07:45' },
+    { name: 'Lê Duẩn', road: 'Đoạn Đinh Tiên Hoàng – Nguyễn Bỉnh Khiêm', level: 'cam-xe', section: '07', lat: 10.7862, lng: 106.7040,
+      note: 'Cấm xe phục vụ Giải Marathon, đến 13:00 ngày 6/12.', updated: '06:05' },
+    { name: 'Nguyễn Bỉnh Khiêm', road: 'Đoạn Nguyễn Thị Minh Khai – Nguyễn Hữu Cảnh', level: 'cam-xe', section: '07', lat: 10.7858, lng: 106.7065,
+      note: 'Cấm xe phục vụ Giải Marathon, đến 13:00 ngày 6/12.', updated: '06:05' },
+    { name: 'Cổng Thảo Cầm Viên (Nguyễn Thị Minh Khai)', road: 'Lối vào thay thế cho khách tham quan', level: 'thong-thoang', section: '07', lat: 10.7896, lng: 106.7046,
+      note: 'Trong hai ngày diễn ra giải chạy, khách vào Thảo Cầm Viên bằng cổng này.', updated: '06:05' },
+    { name: 'Cách Mạng Tháng Tám (ga Tao Đàn)', road: 'Đoạn Nguyễn Du – Nguyễn Thị Minh Khai', level: 'dong', section: '03', lat: 10.7730, lng: 106.6910,
+      note: 'Một chiều Nguyễn Du → Nguyễn Thị Minh Khai do thi công Metro số 2.', updated: '07:20' },
+    { name: 'Giao lộ CMT8 – Nguyễn Thị Minh Khai', road: 'Công trường Metro số 2', level: 'un-tac', section: '08', lat: 10.7739, lng: 106.6896,
+      note: 'Rào chắn thu hẹp mặt đường, hướng lưu thông đã thay đổi.', updated: '07:48' },
+    { name: 'Nguyễn Thị Minh Khai', road: 'Đoạn Cao Thắng – Huyền Trân Công Chúa', level: 'dong', section: '03', lat: 10.7712, lng: 106.6866,
+      note: 'Một chiều Cao Thắng → Huyền Trân Công Chúa.', updated: '07:20' },
+    { name: 'Nút giao Lăng Cha Cả', road: 'Hoàng Văn Thụ – Cộng Hòa – Trường Sơn', level: 'dong', section: '04', lat: 10.8002, lng: 106.6607,
+      note: 'Xe đưa đón ra sân bay tăng, di chuyển chậm.', updated: '07:40' },
+    { name: 'Đường vào nhà ga T3', road: 'Trần Quốc Hoàn, từ nút giao Lăng Cha Cả', level: 'un-tac', section: '04', lat: 10.8108, lng: 106.6543,
+      note: 'Dễ ùn ứ khi xe đưa đón tăng. Người đón khách gửi xe tại nhà xe PNA.', updated: '07:40' },
+    { name: 'Nhà ga quốc nội T1', road: 'Sân bay Tân Sơn Nhất', level: 'dong', section: '04', lat: 10.8138, lng: 106.6621,
+      note: 'Ô tô cá nhân đón khách vào làn B hoặc C, không dừng làn A, D.', updated: '07:40' },
+    { name: 'Vòng xoay Phú Lâm', road: 'Kinh Dương Vương – Hồng Bàng', level: 'dong', section: '04', lat: 10.7533, lng: 106.6335,
+      note: 'Cửa ngõ phía Tây, nhiều xe tải và xe buýt chuyển hướng.', updated: '07:25' },
+    { name: 'Vòng xoay An Lạc', road: 'Kinh Dương Vương – Quốc lộ 1', level: 'dong', section: '04', lat: 10.7236, lng: 106.6012,
+      note: 'Có thể đi An Dương Vương – đường số 7 – Tên Lửa để tránh Kinh Dương Vương.', updated: '07:25' },
+    { name: 'Võ Văn Kiệt – Cao Văn Lầu', road: 'Làn xe máy hướng về trung tâm', level: 'thong-thoang', section: '07', lat: 10.7444, lng: 106.6508,
+      note: 'Hôm nay thông thoáng. Sáng mai 6/12 từ 3:15 cấm xe máy tới hầm sông Sài Gòn, rẽ Cao Văn Lầu – Phạm Đình Hổ.', updated: '07:30' },
+    { name: 'Nguyễn Hữu Thọ – Nguyễn Văn Linh', road: 'Hướng Nhà Bè về trung tâm', level: 'un-tac', section: '04', lat: 10.7280, lng: 106.7006,
+      note: 'Dồn xe tại nút giao. Có thể đi Lê Văn Lương – cầu Rạch Đỉa hoặc Nguyễn Bình.', updated: '07:38' },
+    { name: 'Cầu Kênh Tẻ', road: 'Nguyễn Hữu Thọ', level: 'dong', section: '04', lat: 10.7525, lng: 106.7022,
+      note: 'Đông xe ở đường dẫn lên cầu. Không chuyển làn đột ngột.', updated: '07:38' },
+    { name: 'Cầu Tân Thuận', road: 'Huỳnh Tấn Phát – Nguyễn Tất Thành', level: 'thong-thoang', section: '04', lat: 10.7552, lng: 106.7229,
+      note: 'Hướng thay thế cầu Kênh Tẻ từ Quận 7 cũ về Quận 4.', updated: '07:38' },
+    { name: 'Cầu Ba Son', road: 'Tôn Đức Thắng – Thủ Thiêm', level: 'thong-thoang', section: '07', lat: 10.7804, lng: 106.7085,
+      note: 'Hướng đến Công viên bờ sông Sài Gòn: R12 – Tố Hữu – N12.', updated: '07:32' },
+    { name: 'Trần Bạch Đằng – N12', road: 'Công viên bờ sông Sài Gòn, TP. Thủ Đức', level: 'thong-thoang', section: '07', lat: 10.7768, lng: 106.7141,
+      note: 'Ngày 6/12 hạn chế lưu thông 2:45–7:15 (đích Marathon).', updated: '07:32' }
   ],
 
   /* ---------------- 9. Nhóm thực hiện ----------------

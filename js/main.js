@@ -399,7 +399,21 @@
       '<h3 class="news__title">' + esc(n.title) + '</h3>' +
       '<p class="news__place">' + ICONS.pin + esc(n.place || '') + '</p>' +
       '<p class="news__desc">' + esc(n.desc || '') + '</p>' +
+      listenBtnHTML(n.section) +
       '</article>';
+  }
+  /* Nút "Nghe trong bản tin": phát bản tin sáng (bài cuối kì) từ đầu phần có mã section */
+  function sectionByCode(code) {
+    var list = CFG.SECTIONS || [];
+    for (var i = 0; i < list.length; i++) if (String(list[i].code) === String(code)) return list[i];
+    return null;
+  }
+  function listenBtnHTML(code) {
+    var s = code != null ? sectionByCode(code) : null;
+    if (!s) return '';
+    return '<button type="button" class="listen-at" data-listen-at="' + Number(s.start) + '" data-listen-name="' + esc(s.vi) + '"' +
+      ' aria-label="Nghe đoạn ' + esc(s.vi) + ' trong bản tin sáng, từ phút ' + fmt(s.start) + '">' +
+      ICONS.play + '<span>Nghe trong bản tin</span><span class="listen-at__time">' + fmt(s.start) + '</span></button>';
   }
   function sortedNews() {
     return (CFG.NEWS || []).slice().sort(function (a, b) { return toMin(b.time) - toMin(a.time); });
@@ -584,6 +598,7 @@
   var LEVELS = {
     'thong-thoang': 'Thông thoáng',
     'dong': 'Đông xe',
+    'cam-xe': 'Cấm xe',
     'un-tac': 'Ùn tắc'
   };
   function renderMapPage() {
@@ -592,7 +607,7 @@
     var bar = document.getElementById('map-filters');
     if (!mapEl || !listEl) return;
     var spots = (CFG.HOTSPOTS || []).map(function (h, i) { h._i = i; return h; });
-    var order = { 'un-tac': 0, 'dong': 1, 'thong-thoang': 2 };
+    var order = { 'un-tac': 0, 'cam-xe': 1, 'dong': 2, 'thong-thoang': 3 };
     spots.sort(function (a, b) { return (order[a.level] - order[b.level]) || a.name.localeCompare(b.name, 'vi'); });
     var current = 'all';
     var markers = {};
@@ -625,7 +640,7 @@
     function popupHTML(h) {
       return '<strong>' + esc(h.name) + '</strong><br><span style="color:var(--text-2)">' + esc(h.road) + '</span><br>' +
         '<span class="lv-' + h.level + '" style="color:var(--lv);font-weight:700">● ' + LEVELS[h.level] + '</span> · cập nhật ' + esc(h.updated || '') +
-        (h.note ? '<br>' + esc(h.note) : '');
+        (h.note ? '<br>' + esc(h.note) : '') + listenBtnHTML(h.section);
     }
 
     if (window.L) {
@@ -650,6 +665,14 @@
       }
       map.on('focus click', function () { map.scrollWheelZoom.enable(); });
       map.on('blur mouseout', function () { map.scrollWheelZoom.disable(); });
+      // Leaflet chặn click lan ra ngoài popup → gắn sự kiện cho nút "Nghe trong bản tin" khi popup mở
+      map.on('popupopen', function (e) {
+        var el = e.popup.getElement();
+        var b = el && el.querySelector('[data-listen-at]');
+        if (b) b.onclick = function () {
+          if (window.DTFM_Player) window.DTFM_Player.listenAt(Number(b.getAttribute('data-listen-at')), b.getAttribute('data-listen-name'));
+        };
+      });
       spots.forEach(function (h) {
         var m = window.L.marker([h.lat, h.lng], {
           title: h.name + ' – ' + LEVELS[h.level],
@@ -668,7 +691,19 @@
         }).bindPopup(stationPopup()).addTo(map);
         pts.push([st.lat, st.lng]);
       }
-      if (pts.length) map.fitBounds(pts, { padding: [30, 30] });
+      /* Căn khung cho thấy đủ mọi điểm. Gọi lại sau khi trang tải xong và khi đổi kích thước màn hình
+         (lúc khởi tạo khung bản đồ có thể chưa đúng kích thước cuối) – trừ khi người xem đã tự kéo/chọn điểm. */
+      var userMoved = false;
+      map.on('dragstart popupopen', function () { userMoved = true; });
+      function fitAll() {
+        if (!pts.length || userMoved || activeId != null) return;
+        map.invalidateSize();
+        map.fitBounds(pts, { padding: [30, 30], animate: false });
+      }
+      fitAll();
+      window.addEventListener('load', function () { setTimeout(fitAll, 50); });
+      var fitTimer = null;
+      window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitAll, 200); });
     } else {
       mapEl.innerHTML = '<div class="map-fallback"><p>Không tải được bản đồ (cần kết nối Internet).<br>Danh sách điểm nóng vẫn hiển thị bên dưới.</p></div>';
     }
@@ -716,7 +751,7 @@
       if (window.matchMedia('(max-width: 959px)').matches) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     if (bar) {
-      var keys = ['all', 'un-tac', 'dong', 'thong-thoang'];
+      var keys = ['all', 'un-tac', 'cam-xe', 'dong', 'thong-thoang'];
       bar.innerHTML = keys.map(function (k) {
         var count = k === 'all' ? spots.length : spots.filter(function (h) { return h.level === k; }).length;
         return '<button type="button" class="filter' + (k !== 'all' ? ' lv-' + k : '') + '" data-filter="' + k + '" aria-pressed="' + (k === current) + '">' +

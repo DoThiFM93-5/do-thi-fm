@@ -575,6 +575,19 @@ button { font: inherit; color: inherit; }
 .news__place { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 14px; font-weight: 500; }
 .news__place svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
 .news__desc { color: var(--text-2); font-size: 14.5px; }
+/* Nút "Nghe trong bản tin": phát đúng đoạn bản tin sáng nói về tin/điểm này */
+.listen-at {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; margin-top: 4px;
+  min-height: 36px; padding: 6px 12px 6px 8px; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 178, 30, .1); border: 1px solid rgba(255, 178, 30, .4); color: var(--text);
+  font: 600 13.5px/1.2 var(--font); transition: background .15s, border-color .15s;
+}
+.listen-at svg { width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); flex: none; }
+.listen-at__time { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.listen-at:hover { background: rgba(255, 178, 30, .18); border-color: var(--accent); }
+.news .listen-at { margin-top: auto; }
+.news__desc { margin-bottom: 4px; }
+.leaflet-popup-content .listen-at { margin-top: 10px; }
 .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); border-radius: var(--radius); }
 
 .t-un-tac { --type-color: #FF7A45; }
@@ -636,6 +649,7 @@ button { font: inherit; color: inherit; }
 .lv-thong-thoang { --lv: var(--teal); }
 .lv-dong { --lv: var(--accent); }
 .lv-un-tac { --lv: var(--live); }
+.lv-cam-xe { --lv: var(--blue); }
 
 .map-side { display: grid; gap: 10px; align-content: start; }
 .hs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -951,6 +965,53 @@ button { font: inherit; color: inherit; }
   .dock .btn--live { padding: 6px 10px; }
 }
 .dock.needs-resume [data-role="play"] { display: none; }
+
+/* ---------- Thanh âm lượng (kiểu Spotify / YouTube Music) ----------
+   Nút loa (bấm để tắt/bật tiếng) + thanh kéo mảnh. Rê chuột: thanh chuyển màu vàng, hiện nút tròn.
+   Chỉ hiện trên máy tính và máy tính bảng, điện thoại dùng nút âm lượng của máy. */
+.vol { display: flex; align-items: center; gap: 2px; flex: none; }
+.vol__btn {
+  display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; transition: color .15s;
+}
+.vol__btn:hover { color: var(--text); }
+.vol__btn svg { width: 22px; height: 22px; }
+.vol__track {
+  position: relative; width: 104px; height: 28px; display: flex; align-items: center;
+  cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.vol__rail { position: relative; width: 100%; height: 4px; border-radius: 2px; background: rgba(238, 243, 250, .22); overflow: hidden; }
+.vol__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 2px; background: var(--text); }
+.vol__thumb {
+  position: absolute; top: 50%; left: 100%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); pointer-events: none;
+  opacity: 0; transform: scale(.5); transition: opacity .12s, transform .12s;
+}
+/* Ô range nằm dưới, trong suốt: chỉ dùng cho bàn phím và trình đọc màn hình */
+.vol__range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.vol.is-dragging .vol__fill { background: var(--accent); }
+.vol.is-dragging .vol__thumb { opacity: 1; transform: scale(1); }
+.vol__range:focus-visible ~ .vol__thumb { opacity: 1; transform: scale(1); box-shadow: 0 0 0 3px var(--accent); }
+@media (hover: hover) {
+  .vol:hover .vol__fill { background: var(--accent); }
+  .vol:hover .vol__thumb { opacity: 1; transform: scale(1); }
+}
+/* Máy tính bảng (màn hình cảm ứng): nút tròn luôn hiện, vùng chạm cao hơn */
+@media (hover: none) {
+  .vol__track { height: 40px; }
+  .vol__thumb { opacity: 1; transform: scale(1); width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+  .vol__btn { width: 40px; height: 40px; }
+}
+/* Trình duyệt không cho đổi âm lượng (Safari trên iPad): chỉ giữ nút tắt/bật tiếng */
+.vol--no-slider .vol__track { display: none; }
+/* Player trang chủ: thanh dài hơn một chút */
+.live__controls .vol__track { width: 120px; }
+/* Mini-player trên màn hình vừa: thu thanh ngắn lại */
+@media (max-width: 959px) { .dock .vol__track { width: 84px; } }
+/* Điện thoại (dọc < 700 px, hoặc xoay ngang): ẩn thanh âm lượng */
+@media (max-width: 699px), (pointer: coarse) and (max-height: 500px) {
+  .vol { display: none !important; }
+}
 
 /* ---------- Toast ---------- */
 .toast {

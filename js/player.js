@@ -77,6 +77,135 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2600);
   }
 
+  /* ---------------- Âm lượng (kiểu Spotify / YouTube Music) ----------------
+     - Chỉ hiện trên máy tính và máy tính bảng; điện thoại ẩn bằng CSS (.vol), dùng nút âm lượng của máy.
+     - Một mức âm lượng dùng chung cho trình phát trực tiếp và nghe lại, lưu vào localStorage.
+     - iPad (Safari) không cho trang web đổi audio.volume → chỉ hiện nút tắt/bật tiếng, ẩn thanh kéo. */
+  var VOL_KEY = 'dtfm-volume-v1';
+  var VOL_ICON = {
+    off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    low: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    high: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  var Volume = {
+    level: 1,          // 0..1
+    last: 1,           // mức gần nhất khác 0 – bật lại tiếng thì trở về mức này
+    muted: false,
+    slider: true,      // trình duyệt có cho đổi audio.volume không
+    els: [],
+
+    load: function () {
+      try {
+        var v = JSON.parse(localStorage.getItem(VOL_KEY) || 'null');
+        if (v && isFinite(v.level)) { this.level = clamp(Number(v.level), 0, 1); this.muted = !!v.muted; }
+        if (v && isFinite(v.last) && v.last > 0) this.last = clamp(Number(v.last), 0.05, 1);
+      } catch (e) { /* bỏ qua */ }
+      try { var t = document.createElement('audio'); t.volume = 0.5; this.slider = Math.abs(t.volume - 0.5) < 0.01; } catch (e) { this.slider = false; }
+      if (!this.slider) this.level = 1;
+    },
+    save: function () {
+      try { localStorage.setItem(VOL_KEY, JSON.stringify({ level: this.level, last: this.last, muted: this.muted })); } catch (e) { /* bỏ qua */ }
+    },
+    isSilent: function () { return this.muted || this.level === 0; },
+    apply: function (a) {
+      if (!a) return;
+      if (this.slider) { try { a.volume = this.level; } catch (e) { /* bỏ qua */ } }
+      a.muted = this.muted;
+    },
+    update: function () {
+      this.apply(Live.audio);
+      this.apply(Replay.audio);
+      this.save();
+      this.render();
+    },
+    set: function (level) {
+      this.level = clamp(Math.round(level * 100) / 100, 0, 1);
+      if (this.level > 0) { this.last = this.level; this.muted = false; }
+      this.update();
+    },
+    toggleMute: function () {
+      if (this.isSilent()) {
+        this.muted = false;
+        if (this.level === 0) this.level = this.last || 0.5;
+      } else {
+        this.muted = true;
+      }
+      this.update();
+    },
+    render: function () {
+      var shown = this.muted ? 0 : this.level;
+      var pct = Math.round(shown * 100);
+      var icon = this.isSilent() ? 'off' : (this.level < 0.5 ? 'low' : 'high');
+      this.els.forEach(function (el) {
+        var btn = el.querySelector('.vol__btn');
+        if (btn.getAttribute('data-icon') !== icon) { btn.setAttribute('data-icon', icon); btn.innerHTML = VOL_ICON[icon]; }
+        btn.setAttribute('aria-label', Volume.isSilent() ? 'Bật tiếng' : 'Tắt tiếng');
+        btn.title = (Volume.isSilent() ? 'Bật tiếng' : 'Tắt tiếng') + ' (M)';
+        el.querySelector('.vol__fill').style.width = pct + '%';
+        el.querySelector('.vol__thumb').style.left = pct + '%';
+        var r = el.querySelector('.vol__range');
+        r.value = pct;
+        r.setAttribute('aria-valuetext', Volume.isSilent() ? 'Đã tắt tiếng' : 'Âm lượng ' + pct + '%');
+        el.querySelector('.vol__track').title = 'Âm lượng ' + pct + '%';
+      });
+    },
+    /* Tạo một bộ điều khiển âm lượng (nút loa + thanh kéo) */
+    create: function () {
+      var el = document.createElement('div');
+      el.className = 'vol' + (this.slider ? '' : ' vol--no-slider');
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', 'Âm lượng');
+      el.innerHTML =
+        '<button type="button" class="vol__btn"></button>' +
+        '<div class="vol__track">' +
+          '<div class="vol__rail"><span class="vol__fill"></span></div>' +
+          '<input type="range" class="vol__range" min="0" max="100" step="1" value="100" aria-label="Âm lượng">' +
+          '<span class="vol__thumb" aria-hidden="true"></span>' +
+        '</div>';
+      var track = el.querySelector('.vol__track');
+      var range = el.querySelector('.vol__range');
+      el.querySelector('.vol__btn').addEventListener('click', function () { Volume.toggleMute(); });
+      // Bàn phím (mũi tên trái/phải, Home, End) và trình đọc màn hình đi qua ô range
+      range.addEventListener('input', function () { Volume.set((parseFloat(range.value) || 0) / 100); });
+      range.addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05, PageUp: 0.2, PageDown: -0.2 }[e.key];
+        if (d == null) return;
+        e.preventDefault();
+        Volume.set((Volume.muted ? 0 : Volume.level) + d);
+      });
+      // Chuột và ngón tay: bấm vào đâu nhảy tới đó, giữ rồi kéo để chỉnh liên tục
+      var dragging = false;
+      function fromX(x) {
+        var r = track.getBoundingClientRect();
+        if (r.width > 0) Volume.set(clamp((x - r.left) / r.width, 0, 1));
+      }
+      track.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        dragging = true;
+        el.classList.add('is-dragging');
+        try { track.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+        fromX(e.clientX);
+        range.focus({ preventScroll: true });
+      });
+      track.addEventListener('pointermove', function (e) { if (dragging) fromX(e.clientX); });
+      function end() { dragging = false; el.classList.remove('is-dragging'); }
+      track.addEventListener('pointerup', end);
+      track.addEventListener('pointercancel', end);
+      track.addEventListener('lostpointercapture', end);
+      // Lăn chuột trên thanh âm lượng: mỗi nấc 5%
+      el.addEventListener('wheel', function (e) {
+        if (!Volume.slider || !e.deltaY) return;
+        e.preventDefault();
+        Volume.set((Volume.muted ? 0 : Volume.level) + (e.deltaY < 0 ? 0.05 : -0.05));
+      }, { passive: false });
+      this.els.push(el);
+      this.render();
+      return el;
+    }
+  };
+  Volume.load();
+
   /* ---------------- Tiện ích ---------------- */
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
   function setText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
@@ -258,11 +387,12 @@
       var self = this;
       var a = this.audio = document.createElement('audio');
       a.preload = 'metadata';
+      Volume.apply(a);
       a.addEventListener('loadedmetadata', function () {
         if (isFinite(a.duration) && a.duration > 0) self.duration = a.duration;
         self.available = true;
         if (self.pendingSeek != null) {
-          var t = self.state === 'active' ? Math.min(self.pendingSeek, self.edge()) : self.pendingSeek;
+          var t =self.state === 'active' ? Math.min(self.pendingSeek, self.edge()) : self.pendingSeek;
           try { a.currentTime = t; } catch (e) { /* bỏ qua */ }
           self.pendingSeek = null;
         }
@@ -603,6 +733,7 @@
       var self = this;
       var a = this.audio = document.createElement('audio');
       a.preload = 'metadata';
+      Volume.apply(a);
       a.addEventListener('loadedmetadata', function () {
         if (isFinite(a.duration) && a.duration > 0) self.duration = a.duration;
         self.available = true;
@@ -840,6 +971,14 @@
         '<button type="button" class="ctrl ctrl--ghost" data-role="close" aria-label="Đóng trình phát nghe lại">' + ICON.close + '</button>' +
       '</div>';
 
+    // Thanh âm lượng: đặt trước nút đóng (ẩn trên điện thoại bằng CSS)
+    var volLive = Volume.create();
+    volLive.setAttribute('data-when', 'active');
+    dockLive.querySelector('.dock__row').insertBefore(volLive, dockLive.querySelector('[data-role="close"]'));
+    var volReplay = Volume.create();
+    volReplay.setAttribute('data-when', 'ready');
+    dockReplay.querySelector('.dock__row').insertBefore(volReplay, dockReplay.querySelector('[data-role="close"]'));
+
     document.body.appendChild(dockLive);
     document.body.appendChild(dockReplay);
     makeView(dockLive, Live);
@@ -884,7 +1023,22 @@
         '</div>';
       }).join('');
     }
+    // Thanh âm lượng ngay sau nút phát (ẩn trên điện thoại bằng CSS)
+    var playBtn = q('play');
+    if (playBtn && playBtn.parentNode) playBtn.parentNode.insertBefore(Volume.create(), playBtn.nextSibling);
     makeView(hero, Live);
+  }
+
+  /* Nút "Nghe trong bản tin" (trang Tin giao thông, popup bản đồ):
+     mở bản tin sáng ở trình phát nghe lại và phát từ giây `sec` */
+  function listenAt(sec, name) {
+    var item = null;
+    for (var i = 0; i < ARCHIVE.length; i++) if (ARCHIVE[i].audio === LIVE_CFG.audio) { item = ARCHIVE[i]; break; }
+    if (!item) item = liveReplayItem();
+    sec = Math.max(0, Number(sec) || 0);
+    if (Replay.item && String(Replay.item.id) === String(item.id)) { Replay.seekTo(sec); Replay.play(); }
+    else Replay.open(item, { position: sec });
+    toast('Đang phát từ ' + U.fmt(sec) + (name ? ' · ' + name : ''));
   }
 
   /* ======================================================================
@@ -908,6 +1062,8 @@
       if (k === ' ' || k === 'k' || k === 'K') {
         if (tag === 'button' || tag === 'a') return;
         e.preventDefault(); ctrl.toggle();
+      } else if (k === 'm' || k === 'M') {
+        e.preventDefault(); Volume.toggleMute();
       } else if (k === 'ArrowLeft' || k === 'j' || k === 'J') {
         e.preventDefault(); ctrl.skip(-10, true);
       } else if (k === 'ArrowRight' || k === 'l' || k === 'L') {
@@ -966,6 +1122,13 @@
       if (Replay.item && String(Replay.item.id) === String(id)) Replay.toggle();
       else Replay.open(id);
     });
+    // Nút "Nghe trong bản tin" trên thẻ tin giao thông
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-listen-at]');
+      if (!b) return;
+      e.preventDefault();
+      listenAt(Number(b.getAttribute('data-listen-at')), b.getAttribute('data-listen-name'));
+    });
 
     setupKeys();
     setupMediaSession();
@@ -983,7 +1146,7 @@
   }
 
   // Cho phép xem/điều khiển từ Console khi cần kiểm tra
-  window.DTFM_Player = { Live: Live, Replay: Replay, persist: persist, store: Store };
+  window.DTFM_Player = { Live: Live, Replay: Replay, Volume: Volume, listenAt: listenAt, persist: persist, store: Store };
 
   init();
 })();

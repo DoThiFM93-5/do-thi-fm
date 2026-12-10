@@ -312,21 +312,37 @@
     var chars = items.join('').length;
     el.innerHTML =
       '<div class="ticker__label"><span class="onair-dot"></span>Tin nhanh</div>' +
-      '<div class="ticker__viewport" tabindex="0" aria-label="Tin nhanh – rê chuột hoặc chọn để dừng chạy chữ">' +
+      '<div class="ticker__viewport" tabindex="0" aria-label="Tin nhanh – rê chuột hoặc chạm vào để dừng chạy chữ">' +
         '<div class="ticker__track" aria-hidden="true">' + row + row + '</div>' +
+        '<span class="ticker__paused" aria-hidden="true">Đã dừng</span>' +
       '</div>' +
-      '<button type="button" class="ticker__toggle" aria-pressed="false" aria-label="Tạm dừng tin nhanh">' + ICONS.pause + '</button>' +
       '<ul class="sr-only">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     $('.ticker__track', el).style.setProperty('--ticker-dur', Math.max(30, Math.round(chars * 0.22)) + 's');
-    // Nút tạm dừng / chạy tiếp chữ chạy
-    var tg = $('.ticker__toggle', el);
-    tg.addEventListener('click', function () {
-      var paused = !el.classList.contains('is-paused');
-      el.classList.toggle('is-paused', paused);
-      tg.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      tg.setAttribute('aria-label', paused ? 'Chạy tiếp tin nhanh' : 'Tạm dừng tin nhanh');
-      tg.innerHTML = paused ? ICONS.play : ICONS.pause;
+
+    /* Dừng chữ chạy:
+       - Máy tính: rê chuột vào là dừng (CSS :hover), rời chuột là chạy tiếp.
+       - Điện thoại: ấn giữ → dừng trong lúc giữ; chạm nhanh 1 lần → dừng hẳn, chạm lần nữa → chạy tiếp.
+         Vuốt để cuộn trang thì không tính. */
+    var vp = $('.ticker__viewport', el);
+    var downAt = 0, sx = 0, sy = 0, moved = false, wasPaused = false;
+    vp.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      downAt = Date.now(); sx = e.clientX; sy = e.clientY; moved = false;
+      wasPaused = el.classList.contains('is-paused');
+      el.classList.add('is-holding');
     });
+    vp.addEventListener('pointermove', function (e) {
+      if (downAt && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) moved = true;
+    });
+    vp.addEventListener('pointerup', function (e) {
+      if (!downAt || e.pointerType === 'mouse') return;
+      var quickTap = Date.now() - downAt < 350 && !moved;
+      el.classList.remove('is-holding');
+      if (quickTap) el.classList.toggle('is-paused', !wasPaused);
+      downAt = 0;
+    });
+    vp.addEventListener('pointercancel', function () { el.classList.remove('is-holding'); downAt = 0; });
+    vp.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // ấn giữ không bật menu của trình duyệt
   }
 
   /* ---------------- Trang chủ: lịch hôm nay (rút gọn) ---------------- */

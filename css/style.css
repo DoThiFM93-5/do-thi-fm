@@ -234,15 +234,24 @@ button { font: inherit; color: inherit; }
   content: ""; position: absolute; right: -10px; top: 0; bottom: 0; width: 10px;
   background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
-.ticker__viewport { flex: 1; overflow: hidden; display: flex; align-items: center; padding-left: 18px; }
-.ticker__track { display: inline-flex; white-space: nowrap; animation: ticker var(--ticker-dur, 60s) linear infinite; will-change: transform; }
-.ticker:hover .ticker__track, .ticker__viewport:focus .ticker__track, .ticker.is-paused .ticker__track { animation-play-state: paused; }
-.ticker__toggle {
-  flex: none; display: grid; place-items: center; width: 40px; border: 0; border-left: 1px solid var(--line);
-  background: var(--bg-2); color: var(--text-2); cursor: pointer;
+.ticker__viewport {
+  position: relative; flex: 1; overflow: hidden; display: flex; align-items: center; padding-left: 18px;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
-.ticker__toggle:hover { color: var(--text); background: var(--surface); }
-.ticker__toggle svg { width: 16px; height: 16px; }
+.ticker__track { display: inline-flex; white-space: nowrap; animation: ticker var(--ticker-dur, 60s) linear infinite; will-change: transform; }
+/* Máy tính (có chuột): rê chuột vào là dừng. Không dùng :hover trên điện thoại vì sẽ bị "dính" sau khi chạm */
+@media (hover: hover) {
+  .ticker:hover .ticker__track { animation-play-state: paused; }
+}
+/* Bàn phím (Tab vào thanh), ấn giữ hoặc chạm để dừng trên điện thoại */
+.ticker__viewport:focus-visible .ticker__track, .ticker.is-holding .ticker__track, .ticker.is-paused .ticker__track { animation-play-state: paused; }
+.ticker__viewport:focus-visible { outline-offset: -3px; }
+.ticker__paused {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: none;
+  padding: 2px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2);
+  font-size: 12px; font-weight: 700; box-shadow: -14px 0 12px var(--bg-2);
+}
+.ticker.is-paused .ticker__paused { display: inline-block; }
 .ticker__item { display: inline-flex; align-items: center; gap: 12px; padding-right: 28px; font-size: 14.5px; color: var(--text-2); }
 .ticker__item::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }

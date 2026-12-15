@@ -1005,12 +1005,42 @@
     makeView(dockReplay, Replay);
   }
 
+  /* Kiểu YouTube Music: trang có player lớn (trang chủ, trang riêng của chương trình) thì
+     khi cuộn tới mức các nút điều khiển của player lớn khuất sau thanh menu, hiện mini-player ở đáy;
+     cuộn lên thấy lại player lớn thì mini-player ẩn đi. */
+  var bigPlayerOut = false;
+  var bigPlayerEl = null;          // phần nút điều khiển của player lớn (gán trong init)
+  function checkBigPlayer() {
+    if (!bigPlayerEl) return;
+    var r = bigPlayerEl.getBoundingClientRect();
+    var hdr = document.getElementById('site-header');
+    var top = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
+    // Chỉ tính là "khuất" khi đã cuộn qua (nằm phía trên), không tính khi đang ẩn (cao 0)
+    var out = r.height > 0 && r.bottom < top + 4;
+    if (out !== bigPlayerOut) { bigPlayerOut = out; updateDock(); }
+  }
+  function watchBigPlayer(el) {
+    bigPlayerEl = el;
+    if (!el) return;
+    var queued = false;
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; checkBigPlayer(); });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    checkBigPlayer();
+  }
+
   function updateDock() {
     if (!dockLive) return;
-    // Trang chủ đã có player trực tiếp lớn nên không hiện mini-player trực tiếp
-    var showLive = !IS_HOME && activeMode === 'live' && (Live.state === 'active' || Live.state === 'ended' || Live.state === 'unavailable');
-    // Trang riêng của chương trình đang nghe đã có player lớn → không hiện mini-player nghe lại
-    var showReplay = activeMode === 'replay' && !!Replay.item && !(Page && Page.mine());
+    // Trang chủ có player trực tiếp lớn: chỉ hiện mini-player trực tiếp khi đã cuộn qua player lớn
+    var showLive = activeMode === 'live' && (IS_HOME
+      ? bigPlayerOut && Live.state === 'active'
+      : (Live.state === 'active' || Live.state === 'ended' || Live.state === 'unavailable'));
+    // Trang riêng của đúng chương trình đang nghe: chỉ hiện mini-player khi đã cuộn qua player lớn
+    var showReplay = activeMode === 'replay' && !!Replay.item && (!(Page && Page.mine()) || bigPlayerOut);
     if (dockLive.hidden !== !showLive) dockLive.hidden = !showLive;
     if (dockReplay.hidden !== !showReplay) dockReplay.hidden = !showReplay;
     var any = showLive || showReplay;
@@ -1294,6 +1324,20 @@
     updateDock();
     Live.render();
     Replay.render();
+    watchBigPlayer(hero ? hero.querySelector('.live__controls') : document.getElementById('prog-player'));
+
+    // Nút phóng to trên mini-player khi player lớn nằm ngay trên trang này: cuộn lên player lớn thay vì tải lại trang
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.dock__expand');
+      if (!b) return;
+      var target = null;
+      if (IS_HOME && b.closest('.dock--live')) target = hero;
+      else if (Page && Page.mine() && b.closest('.dock--replay')) target = document.getElementById('prog-player');
+      if (!target) return;
+      e.preventDefault();
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
 
     // Nút "Nghe lại" dạng nút bấm (không phải link tới trang chương trình): phát ngay ở thanh nhỏ
     document.addEventListener('click', function (e) {

@@ -916,6 +916,9 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
+/* Trượt lên khi hiện (cuộn qua player lớn, mở nghe lại…) */
+.dock:not([hidden]) { animation: dock-in .22s ease-out; }
+@keyframes dock-in { from { transform: translateY(100%); } to { transform: none; } }
 .dock__bar { padding-top: 4px; }
 .dock__bar .progress { margin: 0 -8px; }
 .dock__row { display: flex; align-items: center; gap: 10px; min-height: 60px; padding-top: 2px; padding-bottom: 8px; }

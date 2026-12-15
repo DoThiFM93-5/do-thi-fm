@@ -48,6 +48,10 @@ window.DTFM_CONFIG = {
     hosts: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',
     // File thu âm bài cuối kì (bản dựng v3 trong CapCut, đã nén 128 kbps)
     audio: 'audio/ban-tin-sang.mp3',
+    // Lời chạy chữ: tên file trong thư mục js/loi/ (không ghi .js). Để '' nếu không có.
+    transcript: 'ban-tin-sang',
+    // Trang nghe lại của chương trình (bấm tên chương trình ở trang chủ sẽ mở trang này)
+    replayId: 'ban-tin-sang-05-12-2026',
     // Thời lượng dự phòng (giây) khi chưa đọc được file. Khi có file, web tự lấy thời lượng thật.
     durationFallback: 1433             // 23 phút 53 giây
   },
@@ -96,7 +100,10 @@ window.DTFM_CONFIG = {
      - duration: 'mm:ss' (chỉ để hiển thị, khi phát web dùng thời lượng thật)
      - audio: đường dẫn file mp3 trong thư mục audio/
      - cover: đường dẫn ảnh trong thư mục img/ (để trống '' thì web tự vẽ ảnh bìa)
-     - tag: nhãn thể loại ngắn */
+     - tag: nhãn thể loại ngắn
+     - transcript: tên file lời chạy chữ trong js/loi/ (không ghi .js), để '' nếu chưa có
+     - host: người dẫn / người thực hiện (hiện ở trang riêng của chương trình)
+     Mỗi chương trình có trang riêng: chuong-trinh.html?id=<id> */
   ARCHIVE: [
     // Bài cuối kì – dùng chung file với player trực tiếp
     {
@@ -107,7 +114,10 @@ window.DTFM_CONFIG = {
       duration: '23:53',
       description: 'MC Hà Phương cùng phóng viên Minh Khôi, Phúc Thành cập nhật các tuyến cấm xe quanh Festival OCOP, Giải Marathon, công trường Metro số 2 và phản ánh của thính giả tại Bình Thạnh.',
       audio: 'audio/ban-tin-sang.mp3',
-      cover: ''
+      cover: '',
+      transcript: 'ban-tin-sang',
+      host: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',
+      chapters: true      // hiện danh sách 10 phần (SECTIONS) ở trang riêng
     },
     // TODO: nhóm cập nhật – ngày phát và mô tả các bài dưới đây đang để tạm, sửa lại cho đúng nội dung từng bài
     {
@@ -118,7 +128,9 @@ window.DTFM_CONFIG = {
       duration: '11:26',
       description: 'Chương trình phát thanh về nhịp sống trên đường phố: thông tin giao thông, câu chuyện của người tham gia giao thông và những lời nhắc an toàn.',
       audio: 'audio/luu-tru/nhip-dap-giao-thong.mp3',
-      cover: ''
+      cover: '',
+      transcript: 'nhip-dap-giao-thong',
+      host: 'MC Minh Anh · Phóng viên Hoàng Nam'   // TODO: nhóm cập nhật – kiểm tra lại tên người dẫn
     },
     {
       id: 'phong-su-lop-hoc-radio',
@@ -128,7 +140,9 @@ window.DTFM_CONFIG = {
       duration: '01:43',
       description: 'Phóng sự ngắn về một lớp học làm phát thanh, nơi những giọng đọc mới tập làm quen với micro.',
       audio: 'audio/luu-tru/phong-su-lop-hoc-radio.mp3',
-      cover: ''
+      cover: '',
+      transcript: 'phong-su-lop-hoc-radio',
+      host: 'Phóng viên Quỳnh Anh'   // TODO: nhóm cập nhật – kiểm tra lại tên người dẫn
     },
     {
       id: 'talkshow-the-exception',
@@ -138,7 +152,9 @@ window.DTFM_CONFIG = {
       duration: '29:52',
       description: 'Talkshow trò chuyện cùng khách mời, mở rộng góc nhìn quanh những câu chuyện "ngoại lệ" trong đời sống.',
       audio: 'audio/luu-tru/talkshow-the-exception.mp3',
-      cover: ''
+      cover: '',
+      transcript: 'talkshow-the-exception',
+      host: 'Host Vy · Khách mời Minh (travel blogger)'   // TODO: nhóm cập nhật – kiểm tra lại tên người dẫn
     },
     {
       id: 'giai-dieu-duong-pho',
@@ -148,7 +164,8 @@ window.DTFM_CONFIG = {
       duration: '13:37',
       description: 'Chương trình âm nhạc gửi tới thính giả những ca khúc về phố phường, đi cùng lời dẫn nhẹ nhàng.',
       audio: 'audio/luu-tru/giai-dieu-duong-pho.mp3',
-      cover: ''
+      cover: '',
+      transcript: 'giai-dieu-duong-pho'
     },
     {
       id: 'truyen-ma-dem-khuya',
@@ -158,7 +175,8 @@ window.DTFM_CONFIG = {
       duration: '03:59',
       description: 'Một câu chuyện rùng rợn kể lúc nửa đêm, dành cho thính giả thích cảm giác hồi hộp. Nên nghe bằng tai nghe.',
       audio: 'audio/luu-tru/truyen-ma-dem-khuya.mp3',
-      cover: ''
+      cover: '',
+      transcript: 'truyen-ma-dem-khuya'
     }
   ],
 

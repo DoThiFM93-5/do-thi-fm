@@ -60,6 +60,9 @@
     mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     radio: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    // Phóng to (mở trang chương trình) / thu nhỏ (về thanh phát ở đáy trang) – kiểu trình phát thu nhỏ của YouTube
+    expand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    minimize: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11.5" y="11.5" width="7" height="5.5" rx="1" fill="currentColor"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     // Nhãn loại tin
     jam: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="7" height="6" rx="1.5" fill="currentColor"/><rect x="11.5" y="9" width="5" height="6" rx="1.5" fill="currentColor" opacity=".7"/><rect x="18" y="9" width="3" height="6" rx="1" fill="currentColor" opacity=".45"/></svg>',
@@ -71,12 +74,12 @@
   /* Logo tự vẽ: biểu tượng con đường dẫn tới điểm phát sóng */
   function logoSVG(cls) {
     return '<svg class="' + (cls || '') + '" viewBox="0 0 40 40" aria-hidden="true">' +
-      '<rect width="40" height="40" rx="10" fill="#FFB21E"/>' +
-      '<path d="M8.5 40 L18 21.5 h4 L31.5 40 Z" fill="#0A1628"/>' +
-      '<path d="M20 24.5v3M20 30.5v3.6M20 37v3" stroke="#FFB21E" stroke-width="1.7"/>' +
-      '<path d="M13.6 15.5a6.4 6.4 0 0 1 12.8 0" fill="none" stroke="#0A1628" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M9.2 15.5a10.8 10.8 0 0 1 21.6 0" fill="none" stroke="#0A1628" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>' +
-      '<circle cx="20" cy="15.8" r="2.6" fill="#0A1628"/>' +
+      '<rect width="40" height="40" rx="8" fill="#FFC20E"/>' +
+      '<path d="M8.5 40 L18 21.5 h4 L31.5 40 Z" fill="#0B0B0B"/>' +
+      '<path d="M20 24.5v3M20 30.5v3.6M20 37v3" stroke="#FFC20E" stroke-width="1.7"/>' +
+      '<path d="M13.6 15.5a6.4 6.4 0 0 1 12.8 0" fill="none" stroke="#0B0B0B" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M9.2 15.5a10.8 10.8 0 0 1 21.6 0" fill="none" stroke="#0B0B0B" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>' +
+      '<circle cx="20" cy="15.8" r="2.6" fill="#0B0B0B"/>' +
       '</svg>';
   }
 
@@ -85,10 +88,12 @@
   function cover(item, i) {
     if (item && item.cover) return '<img src="' + esc(item.cover) + '" alt="" loading="lazy">';
     i = Math.abs(Number(i) || 0);
-    var pal = [['#FFB21E', '#FF7A45'], ['#2ED3B7', '#147C8C'], ['#FF6B7F', '#B4294D'], ['#5AA9FF', '#1D4B8C'], ['#FFC857', '#2ED3B7']];
-    var c = pal[i % pal.length];
+    // Chỉ 2 màu của logo: nền vàng + hình đen, hoặc nền đen + hình vàng (xen kẽ)
+    var Y = '#FFC20E', K = '#0B0B0B';
+    var dark = i % 2 === 1;
+    var c = dark ? [K, '#181818'] : [Y, Y];
     var id = 'cv' + (coverSeq++);
-    var ink = '#0A1628';
+    var ink = dark ? Y : K;
     var art = '';
     switch (i % 5) {
       case 0: // con đường
@@ -131,7 +136,7 @@
   window.DTFM = {
     config: CFG,
     icons: ICONS,
-    util: { pad: pad, esc: esc, fmt: fmt, parseDur: parseDur, vnNow: vnNow, vnEpoch: vnEpoch, toMin: toMin, fmtDate: fmtDate, cover: cover, logo: logoSVG }
+    util: { pad: pad, esc: esc, fmt: fmt, parseDur: parseDur, vnNow: vnNow, vnEpoch: vnEpoch, toMin: toMin, fmtDate: fmtDate, cover: cover, logo: logoSVG, progURL: progURL, squareCover: squareCover, findArchive: findArchive }
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -365,16 +370,20 @@
   }
 
   /* ---------------- Trang chủ: chương trình đã phát ---------------- */
+  /* Link tới trang riêng của một chương trình */
+  /* play = true: mở trang và phát luôn (bấm ảnh bìa, tên hoặc nút Nghe lại) */
+  function progURL(id, play) { return 'chuong-trinh.html?id=' + encodeURIComponent(id) + (play ? '&phat=1' : ''); }
   function epCardHTML(it, i) {
+    var url = progURL(it.id, true);
     return '<article class="card ep">' +
-      '<div class="ep__cover">' + cover(it, i) + (it.tag ? '<span class="chip ep__tag">' + esc(it.tag) + '</span>' : '') + '</div>' +
+      '<a class="ep__cover" href="' + url + '" tabindex="-1" aria-hidden="true">' + cover(it, i) + (it.tag ? '<span class="chip ep__tag">' + esc(it.tag) + '</span>' : '') + '</a>' +
       '<div class="ep__body">' +
         '<div class="ep__meta"><span>' + ICONS.calendar + fmtDate(it.date) + '</span><span>' + ICONS.clock + esc(it.duration || '') + '</span></div>' +
-        '<h3 class="ep__title">' + esc(it.title) + '</h3>' +
+        '<h3 class="ep__title"><a href="' + url + '">' + esc(it.title) + '</a></h3>' +
         '<p class="ep__desc">' + esc(it.description || '') + '</p>' +
         '<div class="ep__actions">' +
-          '<button type="button" class="btn btn--primary" data-replay-id="' + esc(it.id) + '" aria-label="Nghe lại: ' + esc(it.title) + '">' +
-            ICONS.play + '<span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="btn__label">Nghe lại</span></button>' +
+          '<a class="btn btn--primary" href="' + url + '" data-replay-id="' + esc(it.id) + '" aria-label="Nghe lại: ' + esc(it.title) + '">' +
+            ICONS.play + '<span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="btn__label">Nghe lại</span></a>' +
         '</div>' +
       '</div></article>';
   }
@@ -650,18 +659,18 @@
          - Khi mở trực tiếp từ file (file:///...): máy chủ OSM chặn và trả về ảnh 403 "Access blocked"
            (do trình duyệt không gửi địa chỉ trang). Lúc đó dùng nền tối của Esri (không cần đăng ký). */
       var isLocalFile = window.location.protocol === 'file:';
+      // Cả hai nền đều là bản đồ màu, làm tối bằng cùng một bộ lọc CSS (.map--dim) nên nhìn giống nhau
+      mapEl.classList.add('map--dim');
       if (!isLocalFile) {
-        mapEl.classList.add('map--dim');
         window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
       } else {
-        var esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
-        window.L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 16, attribution: 'Nền bản đồ &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+        // Bản đồ đường phố có màu của Esri (không cần đăng ký, chạy được khi mở file trực tiếp)
+        window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19, attribution: 'Nền bản đồ &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
         }).addTo(map);
-        window.L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(map);
       }
       map.on('focus click', function () { map.scrollWheelZoom.enable(); });
       map.on('blur mouseout', function () { map.scrollWheelZoom.disable(); });
@@ -781,8 +790,8 @@
   }
 
   /* ---------------- Trang Nghe lại (danh sách kiểu kết quả tìm kiếm) ----------------
-     Dữ liệu lấy từ ARCHIVE trong js/config.js. Bấm ảnh bìa hoặc tên chương trình để nghe
-     (trình phát nghe lại ở đáy trang do js/player.js điều khiển). */
+     Dữ liệu lấy từ ARCHIVE trong js/config.js. Bấm ảnh bìa hoặc tên chương trình để mở
+     trang riêng của chương trình và nghe luôn (chuong-trinh.html?id=…&phat=1). */
   function plain(s) {
     // bỏ dấu tiếng Việt để tìm kiếm không phân biệt dấu ("ban tin" khớp "Bản tin")
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -815,14 +824,14 @@
       var isNew = ms != null && today - ms <= 14 * DAY_MS && today >= ms;
       var label = 'Nghe lại: ' + it.title;
       return '<li class="yt-item">' +
-        '<button type="button" class="yt-thumb" data-replay-id="' + esc(it.id) + '" tabindex="-1" aria-hidden="true">' +
+        '<a class="yt-thumb" href="' + progURL(it.id, true) + '" data-replay-id="' + esc(it.id) + '" aria-label="' + esc(label) + '">' +
           cover(it, x.i) +
           '<span class="yt-now"><span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="yt-now__on">Đang phát</span><span class="yt-now__off">Đã tạm dừng</span></span>' +
           '<span class="yt-hover">' + ICONS.play + '</span>' +
           '<span class="yt-dur">' + NOTE_ICON + esc(it.duration || '') + '</span>' +
-        '</button>' +
+        '</a>' +
         '<div class="yt-body">' +
-          '<h2 class="yt-title"><button type="button" data-replay-id="' + esc(it.id) + '" aria-label="' + esc(label) + '">' + esc(it.title) + '</button></h2>' +
+          '<h2 class="yt-title"><a href="' + progURL(it.id, true) + '" title="Mở trang chương trình">' + esc(it.title) + '</a></h2>' +
           '<p class="yt-meta">' + esc(it.tag || '') + (it.date ? ' • ' + fmtDate(it.date) : '') + '</p>' +
           '<p class="yt-channel"><span class="yt-avatar">' + logoSVG() + '</span>' + esc(STATION.name || '') + ' ' + esc(STATION.frequency || '') + '</p>' +
           '<p class="yt-desc">' + esc(it.description || '') + '</p>' +
@@ -853,6 +862,134 @@
       draw();
     });
     draw();
+  }
+
+  /* ---------------- Trang riêng của từng chương trình (chuong-trinh.html?id=...) ----------------
+     Bố cục theo trang nghe lại của BBC: khối đầu trang có ảnh vuông, tên chương trình, nút phát lớn;
+     bên dưới là lời chạy chữ, các phần trong chương trình, thông tin và các tập khác.
+     Phần này chỉ dựng khung; nút phát, thanh tua, chạy chữ do js/player.js gắn vào. */
+  function findArchive(id) {
+    var list = CFG.ARCHIVE || [];
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return { it: list[i], i: i };
+    return null;
+  }
+  /* Ảnh bìa vuông tự vẽ (khi chương trình chưa có ảnh): chỉ dùng vàng – đen */
+  function squareCover(it, i) {
+    if (it && it.cover) return '<img src="' + esc(it.cover) + '" alt="" loading="lazy">';
+    var dark = Math.abs(Number(i) || 0) % 2 === 1;
+    var bg = dark ? '#0B0B0B' : '#FFC20E', ink = dark ? '#FFC20E' : '#0B0B0B';
+    var rings = [28, 52, 76, 100, 124].map(function (r, k) {
+      return '<circle cx="164" cy="44" r="' + r + '" fill="none" stroke="' + ink + '" stroke-width="5" opacity="' + (0.9 - k * 0.16).toFixed(2) + '"/>';
+    }).join('');
+    return '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+      '<rect width="200" height="200" fill="' + bg + '"/>' + rings + '<circle cx="164" cy="44" r="10" fill="' + ink + '"/>' +
+      '<text x="16" y="160" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="1.2" fill="' + ink + '" opacity=".8">' + esc((STATION.name || '').toUpperCase() + ' ' + (STATION.frequency || '')) + '</text>' +
+      '<text x="16" y="184" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="800" font-size="20" fill="' + ink + '">' + esc(String(it && it.tag || '').toUpperCase()) + '</text>' +
+      '</svg>';
+  }
+  function renderProgrammePage() {
+    var root = document.getElementById('programme');
+    if (!root) return;
+    var id = '';
+    try { id = new URLSearchParams(window.location.search).get('id') || ''; } catch (e) { id = ''; }
+    var found = findArchive(id) || (!id && (CFG.ARCHIVE || []).length ? { it: CFG.ARCHIVE[0], i: 0 } : null);
+    if (!found) {
+      root.innerHTML = '<section class="page-hero"><div class="container"><span class="kicker">Nghe lại</span>' +
+        '<h1>Không tìm thấy chương trình</h1><p>Đường dẫn có thể đã cũ. Bạn xem danh sách chương trình ở trang Nghe lại nhé.</p>' +
+        '<p style="margin-top:18px"><a class="btn btn--primary" href="nghe-lai.html">Tới trang Nghe lại</a></p></div></section>';
+      return;
+    }
+    var it = found.it, idx = found.i;
+    root.setAttribute('data-id', it.id);
+    document.title = it.title + ' – Nghe lại – ' + (STATION.name || 'Đô Thị FM');
+    var d = parseISODate(it.date);
+    var dateLong = d != null ? DAY_NAMES[new Date(d).getUTCDay()] + ', ' + fmtDate(it.date) : '';
+    var mins = Math.round(parseDur(it.duration) / 60);
+    var others = (CFG.ARCHIVE || []).map(function (x, i) { return { it: x, i: i }; }).filter(function (x) { return x.it.id !== it.id; });
+
+    var chapters = '';
+    if (it.chapters && (CFG.SECTIONS || []).length) {
+      chapters = '<section class="prog-block" aria-labelledby="prog-ch-title">' +
+        '<h2 class="prog-block__title" id="prog-ch-title">Các phần trong chương trình</h2>' +
+        '<ol class="chapters prog-chapters" id="prog-chapters">' +
+        CFG.SECTIONS.slice().sort(function (a, b) { return a.start - b.start; }).map(function (s) {
+          return '<li class="chapter"><button type="button" class="chapter__btn" data-prog-seek="' + Number(s.start) + '" data-start="' + Number(s.start) + '">' +
+            '<span class="chapter__code">' + esc(s.code) + '</span>' +
+            '<span class="chapter__body"><strong>' + esc(s.vi || s.name) + '</strong><span>' + esc(s.name) + '</span></span>' +
+            '<span class="chapter__time">' + fmt(s.start) + '</span></button></li>';
+        }).join('') + '</ol></section>';
+    }
+
+    root.innerHTML =
+      '<section class="prog-hero">' +
+        '<div class="container">' +
+          '<nav class="crumbs" aria-label="Vị trí trang"><a href="nghe-lai.html">Nghe lại</a><span aria-hidden="true">/</span><span>' + esc(it.tag || 'Chương trình') + '</span></nav>' +
+          '<div class="prog-hero__grid">' +
+            '<div class="prog-hero__cover">' + squareCover(it, idx) + '</div>' +
+            '<div class="prog-hero__body">' +
+              '<p class="prog-hero__station">' + logoSVG('prog-hero__logo') + '<span>' + esc(STATION.name || '') + ' ' + esc(STATION.frequency || '') + '</span></p>' +
+              '<h1 class="prog-hero__title">' + esc(it.title) + '</h1>' +
+              '<p class="prog-hero__meta">' + [dateLong, mins ? mins + ' phút' : '', it.tag].filter(Boolean).map(esc).join(' · ') + '</p>' +
+              '<div class="prog-player" id="prog-player" data-state="ready">' +
+                '<div class="prog-player__row">' +
+                  '<button type="button" class="prog-play" data-role="play" aria-label="Phát">' + ICONS.play + '</button>' +
+                  '<div class="prog-player__info"><strong data-role="state-text">Nghe ngay</strong>' +
+                    '<span class="tabular"><span data-role="cur">00:00</span> / <span data-role="dur">' + esc(it.duration || '00:00') + '</span></span></div>' +
+                  '<button type="button" class="btn btn--primary btn--sm" data-role="resume" hidden>' + ICONS.play + 'Tiếp tục nghe</button>' +
+                '</div>' +
+                '<div class="progress" data-role="track">' +
+                  '<div class="progress__rail"><span class="progress__played"></span></div>' +
+                  '<div class="progress__ticks" data-role="ticks"></div>' +
+                  '<input type="range" min="0" max="100" step="1" value="0" data-role="seek" aria-label="Thanh tua ' + esc(it.title) + '">' +
+                '</div>' +
+                '<div class="prog-player__controls">' +
+                  '<button type="button" class="ctrl ctrl--sm" data-role="back10" aria-label="Tua lùi 10 giây">' + ICONS.back10 + '</button>' +
+                  '<button type="button" class="ctrl ctrl--sm" data-role="fwd10" aria-label="Tua tới 10 giây">' + ICONS.fwd10 + '</button>' +
+                  '<button type="button" class="speed" data-role="speed" aria-label="Tốc độ phát: 1 lần">1×</button>' +
+                  '<button type="button" class="speed prog-mini" data-role="minimize" title="Thu nhỏ thành thanh phát ở đáy trang, vẫn nghe tiếp">' + ICONS.minimize + '<span>Thu nhỏ</span></button>' +
+                  '<span class="prog-player__vol" data-role="vol-slot"></span>' +
+                '</div>' +
+                '<p class="prog-player__note" data-role="unavailable" hidden>Tập này chưa có file âm thanh – nhóm đang cập nhật.</p>' +
+              '</div>' +
+              (it.description ? '<p class="prog-hero__desc">' + esc(it.description) + '</p>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="container prog-layout">' +
+        '<div class="prog-main">' +
+          '<section class="prog-block" aria-labelledby="prog-ly-title">' +
+            '<div class="prog-block__head"><h2 class="prog-block__title" id="prog-ly-title">Lời chương trình</h2>' +
+              '<span class="prog-block__hint">Bấm vào một câu để nghe từ chỗ đó</span></div>' +
+            (it.transcript
+              ? '<div class="prog-lyrics" id="prog-lyrics" data-transcript="' + esc(it.transcript) + '"><p class="lyrics__loading">Đang tải lời…</p></div>'
+              : '<p class="empty">Chương trình này chưa có lời chạy chữ.</p>') +
+          '</section>' +
+          chapters +
+        '</div>' +
+        '<aside class="prog-side">' +
+          '<section class="prog-block" aria-labelledby="prog-info-title">' +
+            '<h2 class="prog-block__title" id="prog-info-title">Thông tin</h2>' +
+            '<dl class="prog-info">' +
+              (dateLong ? '<div><dt>Phát sóng</dt><dd>' + esc(dateLong) + '</dd></div>' : '') +
+              '<div><dt>Thời lượng</dt><dd>' + esc(it.duration || '') + '</dd></div>' +
+              (it.tag ? '<div><dt>Thể loại</dt><dd>' + esc(it.tag) + '</dd></div>' : '') +
+              (it.host ? '<div><dt>Thực hiện</dt><dd>' + esc(it.host) + '</dd></div>' : '') +
+              '<div><dt>Kênh</dt><dd>' + esc(STATION.name || '') + ' · ' + esc(STATION.frequencyLabel || '') + '</dd></div>' +
+            '</dl>' +
+          '</section>' +
+          (others.length ? '<section class="prog-block" aria-labelledby="prog-more-title">' +
+            '<h2 class="prog-block__title" id="prog-more-title">Nghe thêm</h2>' +
+            '<ul class="prog-more">' + others.map(function (x) {
+              return '<li class="prog-more__item">' +
+                '<a class="prog-more__cover" href="' + progURL(x.it.id, true) + '" tabindex="-1" aria-hidden="true">' + cover(x.it, x.i) + '</a>' +
+                '<div class="prog-more__text"><a href="' + progURL(x.it.id, true) + '">' + esc(x.it.title) + '</a>' +
+                  '<span>' + esc(x.it.tag || '') + ' · ' + esc(x.it.duration || '') + '</span></div>' +
+                '<a class="ctrl ctrl--sm prog-more__play" href="' + progURL(x.it.id, true) + '" data-replay-id="' + esc(x.it.id) + '" aria-label="Nghe ' + esc(x.it.title) + '">' + ICONS.play + '</a>' +
+              '</li>';
+            }).join('') + '</ul></section>' : '') +
+        '</aside>' +
+      '</div>';
   }
 
   /* ---------------- Trang giới thiệu ---------------- */
@@ -951,6 +1088,7 @@
   renderNewsPage();
   renderSchedulePage();
   renderReplayPage();
+  renderProgrammePage();
   renderAbout();
   setupContactForm();
   // Bản đồ cần Leaflet (tải qua CDN) – chạy sau khi trang tải xong

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đô Thị FM 93.5 – Kết nối nhịp đường phố</title>
   <meta name="description" content="Đô Thị FM 93.5 MHz – kênh phát thanh giao thông, đô thị và đời sống TP.HCM. Nghe trực tiếp Bản tin sáng 8:00.">
-  <meta name="theme-color" content="#0A1628">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23FFB21E'/%3E%3Cpath d='M8.5 40 L18 21.5 h4 L31.5 40 Z' fill='%230A1628'/%3E%3Cpath d='M13.6 15.5a6.4 6.4 0 0 1 12.8 0' fill='none' stroke='%230A1628' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='15.8' r='2.8' fill='%230A1628'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23FFC20E'/%3E%3Cpath d='M8.5 40 L18 21.5 h4 L31.5 40 Z' fill='%230B0B0B'/%3E%3Cpath d='M13.6 15.5a6.4 6.4 0 0 1 12.8 0' fill='none' stroke='%230B0B0B' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='15.8' r='2.8' fill='%230B0B0B'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,7 +29,8 @@
             <span class="live__freq" data-role="freq">FM 93.5 MHz</span>
           </div>
           <p class="live__kicker" data-role="slot">Bản tin sáng · 8:00</p>
-          <h1 class="live__title" data-role="title">Bản tin sáng Đô Thị FM</h1>
+          <!-- Bấm tên chương trình → trang nghe lại của chương trình (địa chỉ lấy từ LIVE.replayId trong config) -->
+          <h1 class="live__title"><a class="live__title-link" data-role="title-link" href="chuong-trinh.html?id=ban-tin-sang-05-12-2026" title="Mở trang nghe lại của chương trình"><span data-role="title">Bản tin sáng Đô Thị FM</span></a></h1>
           <p class="live__topic" data-role="topic"></p>
           <p class="live__hosts" data-role="hosts"></p>
 
@@ -96,6 +97,12 @@
                 <span class="lag" data-role="lag"></span>
                 <button type="button" class="btn btn--live btn--sm" data-role="golive" hidden>Về trực tiếp</button>
               </div>
+            </div>
+
+            <!-- Chạy chữ: nói tới đâu hiện chữ tới đó (lời lấy từ js/loi/, xem LIVE.transcript trong config) -->
+            <div class="live__lyrics">
+              <p class="live__lyrics-label">Lời đang phát</p>
+              <div data-role="lyrics"></div>
             </div>
 
             <div class="resume-bar" data-role="resume" hidden>
@@ -186,6 +193,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/transcript.js"></script>
   <script src="js/player.js"></script>
 </body>
 </html>

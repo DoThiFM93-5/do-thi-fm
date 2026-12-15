@@ -275,7 +275,7 @@
       ticks: q('ticks'), cur: q('cur'), dur: q('dur'), lag: q('lag'), golive: q('golive'), livepill: q('livepill'),
       section: q('section'), resume: q('resume'), close: q('close'), start: q('start'), restart: q('restart'),
       title: q('title'), sub: q('sub'), badge: q('badge'), badgeText: q('badge-text'), countdown: q('countdown'),
-      nextTime: q('next-time'), cover: q('cover')
+      nextTime: q('next-time'), cover: q('cover'), pagelink: q('pagelink'), expand: q('expand')
     };
     on(v.play, 'click', function () { ctrl.toggle(); });
     on(v.back10, 'click', function () { ctrl.skip(-10, true); });
@@ -727,6 +727,13 @@
     wantPlay: false,
     needsResume: false,
     pendingSeek: null,
+    rate: 1,              // tốc độ phát (nút 1× ở trang riêng của chương trình)
+
+    setRate: function (r) {
+      this.rate = r;
+      if (this.audio) { this.audio.playbackRate = r; this.audio.defaultPlaybackRate = r; }
+      this.render();
+    },
 
     ensureAudio: function () {
       if (this.audio) return this.audio;
@@ -737,6 +744,7 @@
       a.addEventListener('loadedmetadata', function () {
         if (isFinite(a.duration) && a.duration > 0) self.duration = a.duration;
         self.available = true;
+        a.playbackRate = self.rate;   // đổi file làm trình duyệt đặt lại tốc độ
         if (self.pendingSeek != null) {
           try { a.currentTime = clamp(self.pendingSeek, 0, self.duration); } catch (e) { /* bỏ qua */ }
           self.pendingSeek = null;
@@ -884,6 +892,12 @@
         setText(v.dur, U.fmt(dur));
         if (self.item) {
           setText(v.title, self.item.title);
+          var pid = self.item.id === LIVE_REPLAY_ID ? LIVE_CFG.replayId : self.item.id;
+          [v.pagelink, v.expand].forEach(function (lnk) {
+            if (!lnk) return;
+            if (pid) lnk.href = U.progURL(pid); else lnk.removeAttribute('href');
+          });
+          if (v.expand) v.expand.hidden = !pid;
           setText(v.sub, 'Nghe lại' + (self.item.date ? ' · ' + U.fmtDate(self.item.date) : '') + (self.item.tag ? ' · ' + self.item.tag : ''));
         }
         if (v.resume) v.resume.hidden = !self.needsResume;
@@ -898,7 +912,10 @@
         var lbl = b.querySelector('.btn__label');
         if (lbl) setText(lbl, isCur && playing ? 'Đang phát' : (isCur ? 'Tiếp tục nghe' : 'Nghe lại'));
         b.setAttribute('aria-pressed', isCur && playing ? 'true' : 'false');
+        // Nút tròn (chỉ có biểu tượng) trong danh sách "Nghe thêm": đổi phát ↔ tạm dừng
+        if (b.classList.contains('ctrl')) setPlayBtn(b, isCur && playing, ['Nghe', 'Tạm dừng']);
       }
+      if (Page) Page.render();
     }
   };
 
@@ -939,6 +956,7 @@
           '<button type="button" class="btn btn--primary btn--sm dock__resume" data-role="resume" hidden>' + ICON.play + 'Tiếp tục nghe</button>' +
         '</div>' +
         '<a class="btn btn--ghost btn--sm" href="nghe-lai.html" data-when="ended">Nghe chương trình khác</a>' +
+        '<a class="ctrl ctrl--ghost dock__expand" href="index.html" aria-label="Phóng to – mở trình phát trực tiếp ở trang chủ" title="Phóng to">' + ICON.expand + '</a>' +
         '<button type="button" class="ctrl ctrl--ghost" data-role="close" aria-label="Đóng trình phát">' + ICON.close + '</button>' +
       '</div>';
 
@@ -957,7 +975,7 @@
       '<div class="container dock__row">' +
         '<div class="dock__info">' +
           '<div class="dock__cover" data-role="cover" aria-hidden="true"></div>' +
-          '<div class="dock__text"><strong data-role="title"></strong>' +
+          '<div class="dock__text"><strong><a class="dock__link" data-role="pagelink" title="Mở trang chương trình (có lời chạy chữ)"><span data-role="title"></span></a></strong>' +
           '<span data-role="sub" data-when="ready"></span>' +
           '<span data-when="unavailable">Tập này chưa có file âm thanh – nhóm đang cập nhật.</span></div>' +
         '</div>' +
@@ -968,6 +986,8 @@
           '<button type="button" class="ctrl ctrl--sm" data-role="fwd10" aria-label="Tua tới 10 giây">' + ICON.fwd10 + '</button>' +
           '<button type="button" class="btn btn--primary btn--sm dock__resume" data-role="resume" hidden>' + ICON.play + 'Tiếp tục nghe</button>' +
         '</div>' +
+        // Phóng to: mở trang riêng của chương trình, vẫn nghe tiếp (giống trình phát thu nhỏ của YouTube)
+        '<a class="ctrl ctrl--ghost dock__expand" data-role="expand" aria-label="Phóng to – mở trang chương trình" title="Phóng to">' + ICON.expand + '</a>' +
         '<button type="button" class="ctrl ctrl--ghost" data-role="close" aria-label="Đóng trình phát nghe lại">' + ICON.close + '</button>' +
       '</div>';
 
@@ -989,7 +1009,8 @@
     if (!dockLive) return;
     // Trang chủ đã có player trực tiếp lớn nên không hiện mini-player trực tiếp
     var showLive = !IS_HOME && activeMode === 'live' && (Live.state === 'active' || Live.state === 'ended' || Live.state === 'unavailable');
-    var showReplay = activeMode === 'replay' && !!Replay.item;
+    // Trang riêng của chương trình đang nghe đã có player lớn → không hiện mini-player nghe lại
+    var showReplay = activeMode === 'replay' && !!Replay.item && !(Page && Page.mine());
     if (dockLive.hidden !== !showLive) dockLive.hidden = !showLive;
     if (dockReplay.hidden !== !showReplay) dockReplay.hidden = !showReplay;
     var any = showLive || showReplay;
@@ -1019,14 +1040,171 @@
         return '<div class="suggest__item">' +
           '<div class="suggest__cover" aria-hidden="true">' + U.cover(it, i) + '</div>' +
           '<div class="suggest__text"><strong>' + U.esc(it.title) + '</strong><span>' + U.esc(it.tag || '') + ' · ' + U.esc(it.duration || '') + '</span></div>' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-replay-id="' + U.esc(it.id) + '" aria-label="Nghe lại ' + U.esc(it.title) + '"><span class="btn__label">Nghe lại</span></button>' +
+          '<a class="btn btn--ghost btn--sm" href="' + U.progURL(it.id, true) + '" data-replay-id="' + U.esc(it.id) + '" aria-label="Nghe lại ' + U.esc(it.title) + '"><span class="btn__label">Nghe lại</span></a>' +
         '</div>';
       }).join('');
     }
     // Thanh âm lượng ngay sau nút phát (ẩn trên điện thoại bằng CSS)
     var playBtn = q('play');
     if (playBtn && playBtn.parentNode) playBtn.parentNode.insertBefore(Volume.create(), playBtn.nextSibling);
+    // Bấm tên chương trình → trang nghe lại của chương trình này
+    var titleLink = q('title-link');
+    if (titleLink && LIVE_CFG.replayId) titleLink.href = U.progURL(LIVE_CFG.replayId);
+    // Chạy chữ trực tiếp: nói tới đâu hiện chữ tới đó, không hiện trước lời sắp nói
+    var ly = q('lyrics');
+    if (ly) {
+      if (!window.DTFM_Lyrics || !LIVE_CFG.transcript) { ly.parentNode.hidden = true; ly.parentNode.removeAttribute('data-when'); }
+      else window.DTFM_Lyrics.load(LIVE_CFG.transcript, function (data) {
+        if (!data) { ly.parentNode.removeAttribute('data-when'); ly.parentNode.hidden = true; return; }
+        window.DTFM_Lyrics.mount(ly, data, {
+          mode: 'live',
+          getTime: function () { return Live.position(); },
+          isActive: function () { return Live.state === 'active'; }
+        });
+      });
+    }
     makeView(hero, Live);
+  }
+
+  /* ======================================================================
+     TRANG RIÊNG CỦA CHƯƠNG TRÌNH (chuong-trinh.html?id=...)
+     Player lớn trên trang dùng chung trình phát nghe lại (Replay).
+     Nếu đang nghe một chương trình khác thì vẫn để nó phát – bấm phát ở trang này mới chuyển sang.
+     ====================================================================== */
+  var Page = null;
+  var BACK_KEY = 'dtfm-trang-truoc';   // trang gần nhất không phải trang chương trình (để nút Thu nhỏ quay về)
+  var RATES = [1, 1.25, 1.5, 2, 0.75];
+  function rateLabel(r) { return String(r).replace('.', ',') + '×'; }
+
+  function setupProgrammePage() {
+    var root = document.getElementById('programme');
+    var el = document.getElementById('prog-player');
+    if (!root || !el) return;
+    var item = findItem(root.getAttribute('data-id'));
+    if (!item) return;
+    var waitPos = 0;   // vị trí chọn trước khi bấm phát (bấm dòng lời, kéo thanh tua)
+    function q(r) { return el.querySelector('[data-role="' + r + '"]'); }
+    var stateText = q('state-text'), speedBtn = q('speed'), unavailEl = q('unavailable');
+    var chapterBtns = root.querySelectorAll('[data-prog-seek]');
+    var chapterStarts = Array.prototype.map.call(chapterBtns, function (b) { return Number(b.getAttribute('data-start')); });
+
+    Page = {
+      views: [],
+      item: item,
+      mine: function () { return !!(Replay.item && String(Replay.item.id) === String(item.id)); },
+      get duration() { return this.mine() && Replay.duration ? Replay.duration : (U.parseDur(item.duration) || 0); },
+      position: function () { return this.mine() ? Replay.position() : waitPos; },
+      canSeek: function () { return !!item.audio && this.duration > 0; },
+      maxSeekable: function () { return this.duration; },
+      toggle: function () { if (this.mine()) Replay.toggle(); else Replay.open(item, { position: waitPos }); },
+      skip: function (d) { this.seekTo(this.position() + d); },
+      seekTo: function (t) {
+        t = clamp(t, 0, this.duration);
+        if (this.mine()) return Replay.seekTo(t);
+        waitPos = t;
+        this.render();
+        return t;
+      },
+      /* Nghe từ giây t (bấm vào dòng lời hoặc một phần trong chương trình) */
+      playFrom: function (t) {
+        if (this.mine()) { Replay.seekTo(t); if (Replay.audio && Replay.audio.paused) Replay.play(); }
+        else { waitPos = t; Replay.open(item, { position: t }); }
+      },
+      resume: function () { Replay.resume(); },
+      close: function () {}, start: function () { this.toggle(); }, restart: function () { this.playFrom(0); },
+
+      /* Mở từ ảnh bìa / tên / nút Nghe lại (…&phat=1): phát luôn. Gọi sau khi đã khôi phục trạng thái nghe. */
+      autoStart: function () {
+        if (!/[?&]phat=1/.test(location.search)) return;
+        try { history.replaceState(null, '', U.progURL(item.id)); } catch (e) { /* file:// có thể chặn */ }
+        if (!item.audio) return;
+        if (this.mine()) { if (Replay.audio && Replay.audio.paused) Replay.play(); }
+        else Replay.open(item, { position: 0 });
+      },
+
+      /* Thu nhỏ: quay về trang trước, chương trình vẫn phát tiếp ở thanh nhỏ dưới đáy trang */
+      minimize: function () {
+        var otherPlaying = !this.mine() && Replay.item && Replay.audio && !Replay.audio.paused;
+        if (!this.mine() && !otherPlaying && item.audio) Replay.open(item, { position: waitPos, autoplay: false });
+        persist();
+        var back = 'nghe-lai.html';
+        try { back = sessionStorage.getItem(BACK_KEY) || back; } catch (e) { /* bỏ qua */ }
+        window.location.href = back;
+      },
+
+      render: function () {
+        var mine = this.mine();
+        var a = Replay.audio;
+        var playing = !!(mine && a && !a.paused && !a.ended);
+        var t = this.position(), dur = this.duration;
+        var unavailable = !item.audio || (mine && Replay.available === false);
+        this.views.forEach(function (v) {
+          v.root.classList.toggle('is-playing', playing);
+          setPlayBtn(v.play, playing && !Replay.needsResume, ['Phát ' + item.title, 'Tạm dừng']);
+          var shown = v.dragging ? v.dragValue : t;
+          if (v.seek) {
+            var max = Math.max(1, Math.round(dur));
+            if (String(v.seek.max) !== String(max)) v.seek.max = max;
+            v.seek.value = shown;
+            v.seek.setAttribute('aria-valuetext', U.fmt(shown) + ' trên ' + U.fmt(dur));
+          }
+          paintTrack(v.track, dur ? shown / dur : 0, 1);
+          renderTip(v, shown, dur);
+          setText(v.cur, U.fmt(shown));
+          setText(v.dur, U.fmt(dur));
+          if (v.resume) v.resume.hidden = !(mine && Replay.needsResume);
+        });
+        setText(stateText, playing ? 'Đang phát' : (mine || waitPos > 0 ? (t > 0 ? 'Tiếp tục nghe' : 'Nghe ngay') : 'Nghe ngay'));
+        if (unavailEl) unavailEl.hidden = !unavailable;
+        el.classList.toggle('is-unavailable', unavailable);
+        if (speedBtn) {
+          setText(speedBtn, rateLabel(Replay.rate));
+          speedBtn.setAttribute('aria-label', 'Tốc độ phát: ' + rateLabel(Replay.rate) + '. Bấm để đổi');
+        }
+        // Tô phần đang phát trong danh sách các phần
+        var cur = -1;
+        if (mine || t > 0) for (var i = 0; i < chapterStarts.length; i++) if (t >= chapterStarts[i]) cur = i;
+        for (var j = 0; j < chapterBtns.length; j++) {
+          var li = chapterBtns[j].parentNode;
+          li.classList.toggle('is-current', j === cur);
+          li.classList.toggle('is-done', j < cur);
+        }
+      }
+    };
+
+    makeView(el, Page);
+    var slot = q('vol-slot');
+    if (slot) slot.appendChild(Volume.create());
+    on(q('minimize'), 'click', function () { Page.minimize(); });
+    on(speedBtn, 'click', function () {
+      var k = RATES.indexOf(Replay.rate);
+      Replay.setRate(RATES[(k + 1) % RATES.length]);
+    });
+    // Vạch chia các phần trên thanh tua
+    var ticks = q('ticks');
+    if (ticks && chapterStarts.length) {
+      var dur0 = Page.duration;
+      ticks.innerHTML = chapterStarts.filter(function (s) { return s > 0 && s < dur0; })
+        .map(function (s) { return '<span style="left:' + (s / dur0 * 100).toFixed(3) + '%"></span>'; }).join('');
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-prog-seek]');
+      if (b) Page.playFrom(Number(b.getAttribute('data-prog-seek')) + 0.05);
+    });
+
+    // Lời chạy chữ kiểu Spotify
+    var ly = document.getElementById('prog-lyrics');
+    if (ly && window.DTFM_Lyrics) {
+      window.DTFM_Lyrics.load(ly.getAttribute('data-transcript'), function (data) {
+        if (!data) { ly.innerHTML = '<p class="empty">Chưa tải được lời của chương trình này.</p>'; return; }
+        window.DTFM_Lyrics.mount(ly, data, {
+          mode: 'replay',
+          getTime: function () { return Page.position(); },
+          onSeek: function (t) { Page.playFrom(t); }
+        });
+      });
+    }
+    Page.render();
   }
 
   /* Nút "Nghe trong bản tin" (trang Tin giao thông, popup bản đồ):
@@ -1096,6 +1274,7 @@
       Live.setSource();
       Live.state = Live.idleState();
     }
+    setupProgrammePage();
 
     // Khôi phục trạng thái nghe từ trang trước
     var saved = Store.read();
@@ -1108,15 +1287,18 @@
       if (activeMode === 'replay' && !Replay.item) activeMode = Live.state === 'active' ? 'live' : null;
     }
 
+    if (Page) Page.autoStart();
+    else { try { sessionStorage.setItem(BACK_KEY, window.location.href); } catch (e) { /* bỏ qua */ } }
+
     renderTicks(Live);
     updateDock();
     Live.render();
     Replay.render();
 
-    // Nút "Nghe lại" ở bất kỳ đâu trên trang
+    // Nút "Nghe lại" dạng nút bấm (không phải link tới trang chương trình): phát ngay ở thanh nhỏ
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-replay-id]');
-      if (!b) return;
+      if (!b || b.hasAttribute('href')) return;
       e.preventDefault();
       var id = b.getAttribute('data-replay-id');
       if (Replay.item && String(Replay.item.id) === String(id)) Replay.toggle();

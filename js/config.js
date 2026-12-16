@@ -168,6 +168,19 @@ window.DTFM_CONFIG = {
       transcript: 'giai-dieu-duong-pho'
     },
     {
+      // Tập 2: nhạc phim "Love Story in the 1970s" (纯真年代的爱情), bản thu 17/12/2026 (D:\Video Capcut\1217.MP3, nén 128 kbps).
+      // Lời dẫn mở đầu và lời kết dùng lại đoạn thu của Tập 1. TODO: nhóm cập nhật – ngày phát, mô tả nếu muốn
+      id: 'giai-dieu-duong-pho-tap-2',
+      title: 'Giai điệu đường phố – Tập 2',
+      tag: 'Âm nhạc',
+      date: '2026-12-17',
+      duration: '19:47',
+      description: 'Tập 2 dành cho nhạc phim Love Story in the 1970s (纯真年代的爱情): năm ca khúc của Phương Mục Dương, Đoàn Áo Quyên, Hồng Nhất Nặc, Mao Bất Dịch và Lưu Vũ.',
+      audio: 'audio/luu-tru/giai-dieu-duong-pho-tap-2.mp3',
+      cover: '',
+      transcript: 'giai-dieu-duong-pho-tap-2'
+    },
+    {
       id: 'truyen-ma-dem-khuya',
       title: 'Truyện ma đêm khuya',
       tag: 'Truyện kể',

@@ -136,7 +136,7 @@
   window.DTFM = {
     config: CFG,
     icons: ICONS,
-    util: { pad: pad, esc: esc, fmt: fmt, parseDur: parseDur, vnNow: vnNow, vnEpoch: vnEpoch, toMin: toMin, fmtDate: fmtDate, cover: cover, logo: logoSVG, progURL: progURL, newestFirst: newestFirst, squareCover: squareCover, findArchive: findArchive }
+    util: { pad: pad, esc: esc, fmt: fmt, parseDur: parseDur, vnNow: vnNow, vnEpoch: vnEpoch, toMin: toMin, fmtDate: fmtDate, cover: cover, logo: logoSVG, progURL: progURL, archiveList: archiveList, squareCover: squareCover, findArchive: findArchive }
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -373,11 +373,10 @@
   /* Link tới trang riêng của một chương trình */
   /* play = true: mở trang và phát luôn (bấm ảnh bìa, tên hoặc nút Nghe lại) */
   function progURL(id, play) { return 'chuong-trinh.html?id=' + encodeURIComponent(id) + (play ? '&phat=1' : ''); }
-  /* Danh sách nghe lại xếp mới nhất trước; i = vị trí gốc trong ARCHIVE (quyết định kiểu ảnh bìa) */
-  function newestFirst() {
-    return (CFG.ARCHIVE || []).map(function (it, i) { return { it: it, i: i }; }).sort(function (a, b) {
-      return String(b.it.date || '').localeCompare(String(a.it.date || '')) || a.i - b.i;
-    });
+  /* Danh sách nghe lại theo đúng thứ tự trong ARCHIVE (bài cuối kì đứng đầu, Tập 2 ngay dưới Tập 1);
+     i = vị trí trong ARCHIVE, quyết định kiểu ảnh bìa */
+  function archiveList() {
+    return (CFG.ARCHIVE || []).map(function (it, i) { return { it: it, i: i }; });
   }
   function epCardHTML(it, i) {
     var url = progURL(it.id, true);
@@ -396,7 +395,7 @@
   function renderArchive() {
     var el = document.getElementById('archive-grid');
     if (!el) return;
-    var list = newestFirst();
+    var list = archiveList();
     el.innerHTML = list.length ? list.map(function (x) { return epCardHTML(x.it, x.i); }).join('') : '<p class="empty">Chưa có chương trình nào.</p>';
   }
 
@@ -834,7 +833,7 @@
     var input = document.getElementById('replay-q');
     var chipsEl = document.getElementById('replay-chips');
     var countEl = document.getElementById('replay-count');
-    var all = newestFirst();
+    var all = archiveList();
     var today = todayInfo().ms;
     var tag = 'all';
     var q = '';
@@ -935,7 +934,7 @@
     var d = parseISODate(it.date);
     var dateLong = d != null ? DAY_NAMES[new Date(d).getUTCDay()] + ', ' + fmtDate(it.date) : '';
     var mins = Math.round(parseDur(it.duration) / 60);
-    var others = newestFirst().filter(function (x) { return x.it.id !== it.id; });
+    var others = archiveList().filter(function (x) { return x.it.id !== it.id; });
 
     var chapters = '';
     if (it.chapters && (CFG.SECTIONS || []).length) {

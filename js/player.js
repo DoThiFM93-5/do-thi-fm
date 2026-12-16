@@ -1078,7 +1078,7 @@
     if (restartLabel) restartLabel.textContent = 'Nghe lại từ đầu';
     var sug = q('suggest');
     if (sug) {
-      sug.innerHTML = '<p class="suggest__title">Có thể bạn muốn nghe</p>' + U.newestFirst().slice(0, 3).map(function (x) {
+      sug.innerHTML = '<p class="suggest__title">Có thể bạn muốn nghe</p>' + U.archiveList().slice(0, 3).map(function (x) {
         var it = x.it, i = x.i;
         return '<div class="suggest__item">' +
           '<div class="suggest__cover" aria-hidden="true">' + U.cover(it, i) + '</div>' +

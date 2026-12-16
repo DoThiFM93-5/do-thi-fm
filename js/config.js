@@ -412,11 +412,11 @@ window.DTFM_CONFIG = {
      Theo bảng phân công trong kịch bản "[Radio] Final assignment". */
   TEAM: [
     { name: 'Hà Phương',   role: 'MC dẫn chương trình',      task: 'Thu âm toàn bộ phần dẫn, kiểm soát chất lượng âm thanh.' },
-    { name: 'Minh Khôi',   role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại khu vực Festival OCOP (Scene 5).' },
-    { name: 'Phúc Thành',  role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại công trường Metro số 2 (Scene 7).' },
+    { name: 'Minh Khôi',   role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại khu vực Festival OCOP (phần 06).' },
+    { name: 'Phúc Thành',  role: 'Phóng viên hiện trường',   task: 'Kết nối và phỏng vấn tại công trường Metro số 2 (phần 08).' },
     { name: 'Quỳnh Anh',   role: 'Biên kịch – Hậu cần',      task: 'Viết kịch bản, mượn micro và đặt phòng thu ở trường.' },
     { name: 'Quỳnh Hương', role: 'Biên kịch',                task: 'Viết kịch bản chương trình.' },
-    { name: 'Gia Minh',    role: 'Biên kịch – Lồng tiếng',   task: 'Viết kịch bản, lồng tiếng quảng cáo Sting, thu âm vai thính giả gọi điện báo tình hình (Scene 8).' },
+    { name: 'Gia Minh',    role: 'Biên kịch – Lồng tiếng',   task: 'Viết kịch bản, lồng tiếng quảng cáo Sting, thu âm vai thính giả gọi điện báo tình hình (phần 09).' },
     { name: 'Bảo Khang',   role: 'Proposal',                 task: 'Làm proposal.' },
     { name: 'Hoàn Vy',     role: 'Proposal – Lồng tiếng',    task: 'Làm proposal, lồng tiếng quảng cáo Sting.' },
     { name: 'Nhật Tiến',   role: 'Website – Dựng âm thanh',  task: 'Làm website, dựng và biên tập bản thu.' }

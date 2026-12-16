@@ -413,6 +413,7 @@
         // Chế độ per-viewer: mốc trực tiếp bắt đầu chạy từ lúc âm thanh thực sự phát
         if (self.startEpoch == null) self.startEpoch = Date.now() - a.currentTime * 1000;
         self.needsResume = false;
+        self.onBlocked = null;
         activeMode = 'live';
         updateMediaSession(LIVE_CFG.title || 'Trực tiếp', (STATION.name || '') + ' · Trực tiếp');
         persist(); updateDock(); self.render();
@@ -505,7 +506,10 @@
       try { p = a.play(); } catch (e) { p = null; }
       if (p && p.catch) {
         p.catch(function (err) {
-          if (err && err.name === 'NotAllowedError') { self.needsResume = true; self.render(); updateDock(); }
+          if (err && err.name === 'NotAllowedError') {
+            if (self.onBlocked) { var f = self.onBlocked; self.onBlocked = null; f(); return; }
+            self.needsResume = true; self.render(); updateDock();
+          }
         });
       }
       this.render();
@@ -760,6 +764,7 @@
       a.addEventListener('playing', function () {
         self.needsResume = false;
         activeMode = 'replay';
+        self.onBlocked = null;
         if (self.item) updateMediaSession(self.item.title, (STATION.name || '') + ' · Nghe lại');
         persist(); updateDock(); self.render();
       });
@@ -794,7 +799,11 @@
         this.pendingSeek = Math.max(0, Number(opts.position) || 0);
         var src = String(item.audio || '').trim();
         if (src) a.src = src;
-        else { a.removeAttribute('src'); this.available = false; }
+        else {
+          // Không có file: phải dừng hẳn bài đang phát (chỉ bỏ src thì trình duyệt vẫn phát tiếp)
+          a.pause(); a.removeAttribute('src'); a.load();
+          this.available = false; this.wantPlay = false;
+        }
         this.views.forEach(function (v) { if (v.cover) v.cover.innerHTML = U.cover(item, itemIndex(item)); });
       }
       activeMode = 'replay';
@@ -817,7 +826,10 @@
       try { p = this.audio.play(); } catch (e) { p = null; }
       if (p && p.catch) {
         p.catch(function (err) {
-          if (err && err.name === 'NotAllowedError') { self.needsResume = true; self.render(); }
+          if (err && err.name === 'NotAllowedError') {
+            self.needsResume = true; self.render();
+            if (self.onBlocked) { var f = self.onBlocked; self.onBlocked = null; f(); }
+          }
         });
       }
       this.render();
@@ -1066,7 +1078,8 @@
     if (restartLabel) restartLabel.textContent = 'Nghe lại từ đầu';
     var sug = q('suggest');
     if (sug) {
-      sug.innerHTML = '<p class="suggest__title">Có thể bạn muốn nghe</p>' + ARCHIVE.slice(0, 3).map(function (it, i) {
+      sug.innerHTML = '<p class="suggest__title">Có thể bạn muốn nghe</p>' + U.newestFirst().slice(0, 3).map(function (x) {
+        var it = x.it, i = x.i;
         return '<div class="suggest__item">' +
           '<div class="suggest__cover" aria-hidden="true">' + U.cover(it, i) + '</div>' +
           '<div class="suggest__text"><strong>' + U.esc(it.title) + '</strong><span>' + U.esc(it.tag || '') + ' · ' + U.esc(it.duration || '') + '</span></div>' +
@@ -1079,7 +1092,14 @@
     if (playBtn && playBtn.parentNode) playBtn.parentNode.insertBefore(Volume.create(), playBtn.nextSibling);
     // Bấm tên chương trình → trang nghe lại của chương trình này
     var titleLink = q('title-link');
-    if (titleLink && LIVE_CFG.replayId) titleLink.href = U.progURL(LIVE_CFG.replayId);
+    if (titleLink && LIVE_CFG.replayId) {
+      titleLink.href = U.progURL(LIVE_CFG.replayId, true);
+      // Đang nghe trực tiếp thì sang trang nghe lại phát tiếp từ đúng giây đang nghe
+      on(titleLink, 'click', function () {
+        var t = Live.state === 'active' ? Math.floor(Live.position()) : 0;
+        titleLink.href = U.progURL(LIVE_CFG.replayId, true) + (t > 0 ? '&t=' + t : '');
+      });
+    }
     // Chạy chữ trực tiếp: nói tới đâu hiện chữ tới đó, không hiện trước lời sắp nói
     var ly = q('lyrics');
     if (ly) {
@@ -1146,10 +1166,17 @@
       /* Mở từ ảnh bìa / tên / nút Nghe lại (…&phat=1): phát luôn. Gọi sau khi đã khôi phục trạng thái nghe. */
       autoStart: function () {
         if (!/[?&]phat=1/.test(location.search)) return;
+        var tm = /[?&]t=(\d+(?:\.\d+)?)/.exec(location.search);
         try { history.replaceState(null, '', U.progURL(item.id)); } catch (e) { /* file:// có thể chặn */ }
         if (!item.audio) return;
-        if (this.mine()) { if (Replay.audio && Replay.audio.paused) Replay.play(); }
-        else Replay.open(item, { position: 0 });
+        Replay.onBlocked = function () {
+          toast('Trình duyệt chặn tự phát – bấm vào bất kỳ chỗ nào trên trang để nghe.');
+          onFirstInteraction(function () { if (Page.mine() && Replay.audio && Replay.audio.paused) Replay.resume(); });
+        };
+        if (this.mine()) {
+          if (tm) Replay.seekTo(Number(tm[1]));
+          if (Replay.audio && Replay.audio.paused) Replay.play();
+        } else Replay.open(item, { position: tm ? Number(tm[1]) : 0 });
       },
 
       /* Thu nhỏ: quay về trang trước, chương trình vẫn phát tiếp ở thanh nhỏ dưới đáy trang */
@@ -1237,6 +1264,51 @@
     Page.render();
   }
 
+  /* ======================================================================
+     TỰ PHÁT (trang chủ: trực tiếp; trang chương trình: khi bấm vào chương trình)
+     Trình duyệt có thể chặn phát có tiếng khi người xem chưa bấm gì trên trang (nhất là khi mở thẳng file).
+     Khi bị chặn: báo nhỏ, rồi phát ngay ở lần bấm/chạm/nhấn phím đầu tiên trên trang
+     (trừ khi bấm vào link, nút, ô nhập – những chỗ đó đã có việc riêng).
+     ====================================================================== */
+  function onFirstInteraction(fn) {
+    var done = false;
+    function handler(e) {
+      if (done) return;
+      if (e.type === 'keydown' && (e.key === 'Tab' || e.altKey || e.ctrlKey || e.metaKey)) return;
+      if (e.type === 'click' && e.target.closest && e.target.closest('a[href], button, input, select, textarea, label, .progress, .vol')) return;
+      done = true;
+      document.removeEventListener('click', handler, true);
+      document.removeEventListener('keydown', handler, true);
+      fn();
+    }
+    document.addEventListener('click', handler, true);
+    document.addEventListener('keydown', handler, true);
+  }
+
+  /* Trang chủ: mở web là phát trực tiếp luôn */
+  function autoStartLive() {
+    if (Live.state !== 'idle') return;                              // đang nghe dở / đã kết thúc / chưa tới giờ phát
+    if (Replay.item && Replay.wantPlay) return;                     // đang nghe lại chương trình khác: không cắt ngang
+    Live.onBlocked = function () {
+      // Bị chặn: trả player về trạng thái chờ (nút "Nghe trực tiếp" vẫn dùng được), mốc trực tiếp chưa bắt đầu
+      Live.needsResume = false;
+      Live.startEpoch = null;
+      Live.state = Live.idleState();
+      if (activeMode === 'live') activeMode = Replay.item ? 'replay' : null;
+      Live.render(); updateDock(); persist();
+      // Ghi ngay dưới nút phát, vì thông báo nhỏ chỉ hiện vài giây
+      var hint = document.querySelector('#live-player [data-role="idle-hint"]');
+      if (hint) {
+        var old = hint.textContent;
+        hint.textContent = 'Trình duyệt chặn tự phát – bấm nút trên, hoặc bấm vào chỗ trống bất kỳ trên trang để nghe.';
+        Live.ensureAudio().addEventListener('playing', function () { hint.textContent = old; }, { once: true });
+      }
+      toast('Trình duyệt chặn tự phát – bấm vào bất kỳ chỗ nào trên trang để nghe trực tiếp.');
+      onFirstInteraction(function () { if (Live.state === 'idle') Live.start(); });
+    };
+    Live.start();
+  }
+
   /* Nút "Nghe trong bản tin" (trang Tin giao thông, popup bản đồ):
      mở bản tin sáng ở trình phát nghe lại và phát từ giây `sec` */
   function listenAt(sec, name) {
@@ -1310,13 +1382,16 @@
     var saved = Store.read();
     if (saved && (!saved.savedAt || Date.now() - saved.savedAt > MAX_AGE)) { Store.clear(); saved = null; }
     if (saved) {
-      if (saved.live && saved.live.mode === MODE) Live.restore(saved.live, saved.mode === 'live');
-      if (saved.replay) Replay.restore(saved.replay, saved.mode === 'replay');
+      // Vừa bấm vào một chương trình (…&phat=1): chỉ phát chương trình đó, không tự phát tiếp bài đang nghe dở
+      var openingProg = !!(Page && /[?&]phat=1/.test(location.search));
+      if (saved.live && saved.live.mode === MODE) Live.restore(saved.live, saved.mode === 'live' && !openingProg);
+      if (saved.replay) Replay.restore(saved.replay, saved.mode === 'replay' && !openingProg);
       activeMode = saved.mode;
       if (activeMode === 'live' && Live.state !== 'active' && Live.state !== 'unavailable') activeMode = Replay.item ? 'replay' : null;
       if (activeMode === 'replay' && !Replay.item) activeMode = Live.state === 'active' ? 'live' : null;
     }
 
+    if (hero) autoStartLive();
     if (Page) Page.autoStart();
     else { try { sessionStorage.setItem(BACK_KEY, window.location.href); } catch (e) { /* bỏ qua */ } }
 

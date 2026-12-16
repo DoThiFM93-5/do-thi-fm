@@ -128,10 +128,23 @@
       follow = false;
       syncBtn.hidden = false;
     }
-    scroller.addEventListener('wheel', userScrolled, { passive: true });
-    scroller.addEventListener('touchmove', userScrolled, { passive: true });
+    // Chỉ tính khi khung lời thật sự cuộn được theo hướng đó (cuộn trang đi ngang qua khung thì không tính).
+    // Trực tiếp: lời mới nằm dưới cùng nên chỉ cuộn NGƯỢC LÊN mới là muốn đọc lại.
+    function userMoves(dir) {
+      if (dir < 0 && scroller.scrollTop > 1) userScrolled();
+      else if (dir > 0 && mode !== 'live' && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 1) userScrolled();
+    }
+    var touchY = null;
+    scroller.addEventListener('wheel', function (e) { userMoves(e.deltaY); }, { passive: true });
+    scroller.addEventListener('touchstart', function (e) { touchY = e.touches[0].clientY; }, { passive: true });
+    scroller.addEventListener('touchmove', function (e) {
+      if (touchY == null) return;
+      var d = touchY - e.touches[0].clientY;
+      if (Math.abs(d) > 6) userMoves(d);
+    }, { passive: true });
     scroller.addEventListener('keydown', function (e) {
-      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].indexOf(e.key) !== -1) userScrolled();
+      if (['ArrowUp', 'PageUp', 'Home'].indexOf(e.key) !== -1) userMoves(-1);
+      else if (['ArrowDown', 'PageDown', 'End'].indexOf(e.key) !== -1) userMoves(1);
     });
     // live: cuộn xuống tận cùng thì tự bám lại
     scroller.addEventListener('scroll', function () {

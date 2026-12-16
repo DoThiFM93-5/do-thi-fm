@@ -136,7 +136,7 @@
   window.DTFM = {
     config: CFG,
     icons: ICONS,
-    util: { pad: pad, esc: esc, fmt: fmt, parseDur: parseDur, vnNow: vnNow, vnEpoch: vnEpoch, toMin: toMin, fmtDate: fmtDate, cover: cover, logo: logoSVG, progURL: progURL, squareCover: squareCover, findArchive: findArchive }
+    util: { pad: pad, esc: esc, fmt: fmt, parseDur: parseDur, vnNow: vnNow, vnEpoch: vnEpoch, toMin: toMin, fmtDate: fmtDate, cover: cover, logo: logoSVG, progURL: progURL, newestFirst: newestFirst, squareCover: squareCover, findArchive: findArchive }
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -373,6 +373,12 @@
   /* Link tới trang riêng của một chương trình */
   /* play = true: mở trang và phát luôn (bấm ảnh bìa, tên hoặc nút Nghe lại) */
   function progURL(id, play) { return 'chuong-trinh.html?id=' + encodeURIComponent(id) + (play ? '&phat=1' : ''); }
+  /* Danh sách nghe lại xếp mới nhất trước; i = vị trí gốc trong ARCHIVE (quyết định kiểu ảnh bìa) */
+  function newestFirst() {
+    return (CFG.ARCHIVE || []).map(function (it, i) { return { it: it, i: i }; }).sort(function (a, b) {
+      return String(b.it.date || '').localeCompare(String(a.it.date || '')) || a.i - b.i;
+    });
+  }
   function epCardHTML(it, i) {
     var url = progURL(it.id, true);
     return '<article class="card ep">' +
@@ -390,8 +396,8 @@
   function renderArchive() {
     var el = document.getElementById('archive-grid');
     if (!el) return;
-    var list = CFG.ARCHIVE || [];
-    el.innerHTML = list.length ? list.map(epCardHTML).join('') : '<p class="empty">Chưa có chương trình nào.</p>';
+    var list = newestFirst();
+    el.innerHTML = list.length ? list.map(function (x) { return epCardHTML(x.it, x.i); }).join('') : '<p class="empty">Chưa có chương trình nào.</p>';
   }
 
   /* ---------------- Tin giao thông ---------------- */
@@ -510,6 +516,14 @@
       if (nextBtn) nextBtn.disabled = week >= weekCount - 1;
     }
 
+    /* Màn hình hẹp: cuộn ngang dãy ngày để ngày đang chọn nằm trong tầm nhìn */
+    function showSelectedTab() {
+      var b = tabs.querySelector('[aria-selected="true"]');
+      if (!b) return;
+      var r = b.getBoundingClientRect(), box = tabs.getBoundingClientRect();
+      tabs.scrollLeft += (r.left + r.width / 2) - (box.left + box.width / 2);
+    }
+
     function draw() {
       var info = dayAt(week, selected);
       var isToday = info.ms === today.ms;
@@ -543,6 +557,7 @@
         b.tabIndex = j === selected ? 0 : -1;
         if (j === selected && focus) b.focus();
       });
+      showSelectedTab();
       draw();
     }
 
@@ -552,6 +567,7 @@
       else selected = week === 0 ? (today.dow + 6) % 7 : 0;
       if (!hasSchedule(dayAt(week, selected))) selected = 0;
       buildTabs();
+      showSelectedTab();
       draw();
     }
 
@@ -631,8 +647,9 @@
     }
     function focusStation() {
       if (!map || !stMarker) return;
+      // Mở popup sau khi bay xong, để bản đồ tự dịch cho popup nằm trọn trong khung
+      map.once('moveend', function () { stMarker.openPopup(); });
       map.flyTo([st.lat, st.lng], 16, { duration: 0.8 });
-      stMarker.openPopup();
     }
     // Thẻ trụ sở kênh phía trên danh sách
     var stCard = document.getElementById('station-card');
@@ -653,7 +670,9 @@
     }
 
     if (window.L) {
-      map = window.L.map(mapEl, { scrollWheelZoom: false, zoomControl: true }).setView([10.79, 106.69], 12);
+      map = window.L.map(mapEl, { scrollWheelZoom: false, zoomControl: false }).setView([10.79, 106.69], 12);
+      // Màn hình hẹp: popup gần chiếm hết bề ngang, nên đặt nút + − xuống góc dưới để không che popup
+      window.L.control.zoom({ position: window.matchMedia('(max-width: 959px)').matches ? 'bottomleft' : 'topleft' }).addTo(map);
       /* Nền bản đồ:
          - Khi đưa lên hosting (http/https): dùng OpenStreetMap, làm tối bằng CSS cho hợp tông trang.
          - Khi mở trực tiếp từ file (file:///...): máy chủ OSM chặn và trả về ảnh 403 "Access blocked"
@@ -785,8 +804,19 @@
       });
     }
     draw();
-    // Mở từ link "Xem trên bản đồ" (tin-giao-thong.html#tru-so) → bay tới trụ sở kênh
-    if (window.location.hash === '#tru-so') setTimeout(focusStation, 400);
+    // Mở từ link "Xem trên bản đồ" (tin-giao-thong.html#tru-so) → cuộn tới bản đồ rồi bay tới trụ sở kênh
+    function goStation() {
+      mapEl.scrollIntoView({ block: 'center' });
+      focusStation();
+    }
+    if (window.location.hash === '#tru-so') setTimeout(goStation, 400);
+    // Bấm link "Xem bản đồ" ở chân trang khi đang ở chính trang này
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href$="#tru-so"]');
+      if (!a) return;
+      e.preventDefault();
+      goStation();
+    });
   }
 
   /* ---------------- Trang Nghe lại (danh sách kiểu kết quả tìm kiếm) ----------------
@@ -804,7 +834,7 @@
     var input = document.getElementById('replay-q');
     var chipsEl = document.getElementById('replay-chips');
     var countEl = document.getElementById('replay-count');
-    var all = (CFG.ARCHIVE || []).map(function (it, i) { return { it: it, i: i }; });
+    var all = newestFirst();
     var today = todayInfo().ms;
     var tag = 'all';
     var q = '';
@@ -813,7 +843,7 @@
 
     // Chip lọc theo thể loại (lấy từ tag của từng chương trình)
     var tags = [];
-    all.forEach(function (x) { if (x.it.tag && tags.indexOf(x.it.tag) === -1) tags.push(x.it.tag); });
+    (CFG.ARCHIVE || []).forEach(function (x) { if (x.tag && tags.indexOf(x.tag) === -1) tags.push(x.tag); });
     chipsEl.innerHTML = ['all'].concat(tags).map(function (t) {
       return '<button type="button" class="yt-chip" data-tag="' + esc(t) + '" aria-pressed="' + (t === tag) + '">' + (t === 'all' ? 'Tất cả' : esc(t)) + '</button>';
     }).join('');
@@ -905,7 +935,7 @@
     var d = parseISODate(it.date);
     var dateLong = d != null ? DAY_NAMES[new Date(d).getUTCDay()] + ', ' + fmtDate(it.date) : '';
     var mins = Math.round(parseDur(it.duration) / 60);
-    var others = (CFG.ARCHIVE || []).map(function (x, i) { return { it: x, i: i }; }).filter(function (x) { return x.it.id !== it.id; });
+    var others = newestFirst().filter(function (x) { return x.it.id !== it.id; });
 
     var chapters = '';
     if (it.chapters && (CFG.SECTIONS || []).length) {
@@ -1048,9 +1078,18 @@
     if (!form) return;
     var status = document.getElementById('form-status');
     var whenInput = form.querySelector('#f-when');
-    if (whenInput && !whenInput.value) {
+    function fillNow() {
+      if (!whenInput || whenInput.value) return;
       var n = vnNow();
       whenInput.value = pad(n.h) + ':' + pad(n.mi);
+    }
+    fillNow();
+    var phoneInput = form.querySelector('#f-phone');
+    /* Số điện thoại không bắt buộc, nhưng đã nhập thì phải là số (9–12 chữ số) */
+    function phoneOK() {
+      var v = phoneInput ? phoneInput.value.trim() : '';
+      if (!v) return true;
+      return /^\+?[\d\s().-]+$/.test(v) && /^\d{9,12}$/.test(v.replace(/\D/g, ''));
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault(); // không gửi đi đâu
@@ -1066,14 +1105,23 @@
         firstBad.focus();
         return;
       }
+      if (!phoneOK()) {
+        phoneInput.setAttribute('aria-invalid', 'true');
+        status.className = 'form__status is-err';
+        status.textContent = 'Số điện thoại chưa đúng (ví dụ 0901 234 567), hoặc bạn để trống.';
+        phoneInput.focus();
+        return;
+      }
       var name = String(form.querySelector('#f-name').value).trim();
       status.className = 'form__status is-ok';
       status.textContent = 'Cảm ơn ' + name + '! Phản ánh của bạn đã được ghi nhận (bản minh họa – chưa gửi tới tòa soạn).';
       form.reset();
+      fillNow();
       form.querySelectorAll('[aria-invalid]').forEach(function (f) { f.removeAttribute('aria-invalid'); });
     });
     form.addEventListener('input', function (e) {
-      if (e.target.getAttribute('aria-invalid') === 'true' && String(e.target.value).trim()) e.target.setAttribute('aria-invalid', 'false');
+      var fixed = e.target === phoneInput ? phoneOK() : String(e.target.value).trim();
+      if (e.target.getAttribute('aria-invalid') === 'true' && fixed) e.target.setAttribute('aria-invalid', 'false');
     });
   }
 

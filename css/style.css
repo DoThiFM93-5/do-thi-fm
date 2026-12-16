@@ -194,7 +194,7 @@ button { font: inherit; color: inherit; }
 }
 .onair-chip:hover { color: var(--text); border-color: var(--line-2); }
 .onair-chip strong { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.onair-chip__tag { color: var(--live); font-weight: 800; letter-spacing: .06em; font-size: 11.5px; }
+.onair-chip__tag { color: #FF5C5C; font-weight: 800; letter-spacing: .06em; font-size: 11.5px; }
 
 .menu-toggle {
   margin-left: auto; display: inline-grid; place-items: center;
@@ -1042,7 +1042,7 @@ button { font: inherit; color: inherit; }
    CHẠY CHỮ (js/transcript.js)
    ========================================================================== */
 .lyrics { position: relative; }
-.lyrics__scroll { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.lyrics__scroll { position: relative; overflow-y: auto; scrollbar-width: thin; }
 .lyrics__scroll:focus-visible { outline-offset: -3px; }
 .lyrics__body p { margin: 0; }
 .lyrics__line { transition: color .25s, opacity .25s; }
@@ -1223,3 +1223,33 @@ button { font: inherit; color: inherit; }
 
 /* Mini-player trực tiếp ở khổ vừa: bỏ dòng "Trễ … so với trực tiếp" (đã có nút Về trực tiếp) để tên chương trình không bị cắt */
 @media (max-width: 959px) { .dock__meta .lag { display: none; } .dock__meta { min-width: 0; } }
+
+/* ---------- Chỉnh sau đợt kiểm tra 17/12 ---------- */
+.live-pill:not(.is-behind) { background: #D11F1F; }   /* đỏ đậm hơn một chút cho chữ trắng dễ đọc */
+@media (max-width: 360px) {
+  .live__top { gap: 6px; }
+  .live-badge { font-size: 10px; letter-spacing: 0; gap: 5px; padding: 4px 8px 4px 6px; }
+  .live__freq { font-size: 12px; padding: 3px 6px; }
+}
+/* Mini-player trên điện thoại: tên chương trình được xuống 2 dòng */
+@media (max-width: 560px) {
+  .dock__text strong { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .dock__text strong span, .dock__text strong .dock__link span { white-space: normal; }
+}
+@media (max-width: 400px) {
+  .dock__badge { padding: 3px 0; background: transparent; }
+  .dock__badge-text { display: none; }   /* còn chấm đỏ, nhường chỗ cho tên chương trình */
+}
+/* Điện thoại, máy tính bảng: vùng chạm lớn hơn cho các link chữ (không làm đổi bố cục) */
+@media (max-width: 959px) {
+  .ep__title a, .yt-title a { padding-block: 8px; }
+  .prog-more__text a, .crumbs a { display: inline-block; padding-block: 10px; margin-block: -4px; }
+}
+.leaflet-container a.leaflet-popup-close-button { width: 40px; height: 40px; font-size: 22px; line-height: 40px; }
+.leaflet-popup-content { margin-right: 36px; }
+/* Điện thoại xoay ngang: đầu trang cuộn đi cùng trang, thanh phát gọn lại để còn chỗ xem */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 959px) {
+  .site-header { position: relative; }
+  .dock__row { min-height: 48px; padding-bottom: 4px; }
+  .dock [data-role="play"] { width: 40px; height: 40px; }
+}

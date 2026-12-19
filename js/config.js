@@ -46,14 +46,14 @@ window.DTFM_CONFIG = {
     // Chủ đề và người dẫn của số phát sóng (theo kịch bản bài cuối kì)
     topic: 'Thứ Bảy 5/12/2026: Festival OCOP ở Nguyễn Huệ, Giải Marathon quanh Thảo Cầm Viên và thi công Metro số 2',
     hosts: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',
-    // File thu âm bài cuối kì (bản dựng v3 trong CapCut, đã nén 128 kbps)
-    audio: 'audio/ban-tin-sang.mp3',
+    // File thu âm bài cuối kì (bản dựng v7 trong CapCut, đã nén 128 kbps)
+    audio: 'audio/ban-tin-sang.mp3?v=7-1912',
     // Lời chạy chữ: tên file trong thư mục js/loi/ (không ghi .js). Để '' nếu không có.
     transcript: 'ban-tin-sang',
     // Trang nghe lại của chương trình (bấm tên chương trình ở trang chủ sẽ mở trang này)
     replayId: 'ban-tin-sang-05-12-2026',
     // Thời lượng dự phòng (giây) khi chưa đọc được file. Khi có file, web tự lấy thời lượng thật.
-    durationFallback: 1433             // 23 phút 53 giây
+    durationFallback: 1487.88          // gần 24 phút 48 giây
   },
 
   /* Chế độ phát trực tiếp:
@@ -68,28 +68,28 @@ window.DTFM_CONFIG = {
   /* ---------------- 3. Cấu trúc chương trình + mốc thời gian (giây) ----------------
      start: thời điểm bắt đầu phần đó trong file audio, tính bằng giây.
      Ví dụ 5 phút 30 giây = 330.
-     Mốc dưới đây lấy từ dự án CapCut "DoThiFM_dung_v3_nhac_moi" (vị trí nhạc chuyển cảnh của từng scene),
+     Mốc dưới đây lấy từ dự án CapCut "DoThiFM_v7_Sang_1912" (vị trí nhạc chuyển cảnh của từng scene),
      khớp với file audio/ban-tin-sang.mp3. Nếu dựng lại bản khác thì cập nhật theo bản mới. */
   SECTIONS: [
-    { code: '01', start: 0,    name: 'Opening',               vi: 'Mở chương trình',
+    { code: '01', start: 0,       name: 'Opening',               vi: 'Mở chương trình',
       desc: 'Nhạc hiệu, MC Hà Phương chào thính giả và giới thiệu các điểm nóng giao thông sáng thứ Bảy 5/12.' },
-    { code: '02', start: 85,   name: 'Traffic update',        vi: 'Điểm tin giao thông',
+    { code: '02', start: 90.8,    name: 'Traffic update',        vi: 'Điểm tin giao thông',
       desc: 'Điểm nhanh vụ nổ nghi do khí gas gần vòng xoay Hàng Xanh, các tuyến cấm xe phục vụ Festival OCOP, Giải Marathon và thi công Metro số 2.' },
-    { code: '03', start: 142,  name: 'Main story',            vi: 'Điểm nóng Cách Mạng Tháng Tám',
+    { code: '03', start: 149.93,  name: 'Main story',            vi: 'Điểm nóng Cách Mạng Tháng Tám',
       desc: 'Chiều lưu thông mới trên trục Cách Mạng Tháng Tám và các hướng di chuyển vào trung tâm.' },
-    { code: '04', start: 273,  name: 'Traffic update',        vi: 'Bình Thạnh, sân bay và các cửa ngõ',
+    { code: '04', start: 286.67,  name: 'Traffic update',        vi: 'Bình Thạnh, sân bay và các cửa ngõ',
       desc: 'Mở rộng điểm tin: khu vực Bình Thạnh, sân bay Tân Sơn Nhất và các cửa ngõ phía Tây, phía Nam, TP. Thủ Đức.' },
-    { code: '05', start: 560,  name: 'Quảng cáo',             vi: 'Quảng cáo giữa chương trình',
+    { code: '05', start: 599.7,   name: 'Quảng cáo',             vi: 'Quảng cáo giữa chương trình',
       desc: 'Quảng cáo nước tăng lực Sting do nhóm tự thu.' },
-    { code: '06', start: 610,  name: 'Voice report',          vi: 'Festival OCOP: Đồng Khởi, Nguyễn Huệ, Tôn Đức Thắng',
+    { code: '06', start: 649.83,  name: 'Voice report',          vi: 'Festival OCOP: Đồng Khởi, Nguyễn Huệ, Tôn Đức Thắng',
       desc: 'Phóng viên Minh Khôi kết nối từ khu vực Festival OCOP Việt Nam 2026, có phỏng vấn người dân tại hiện trường.' },
-    { code: '07', start: 817,  name: 'Practical information', vi: 'Giải Marathon: các tuyến đường cần lưu ý',
+    { code: '07', start: 885.57,  name: 'Practical information', vi: 'Giải Marathon: các tuyến đường cần lưu ý',
       desc: 'Các tuyến hạn chế phương tiện quanh Thảo Cầm Viên và hướng đi thay thế trong hai ngày diễn ra giải.' },
-    { code: '08', start: 975,  name: 'Voice report',          vi: 'Ảnh hưởng của thi công Metro số 2',
+    { code: '08', start: 1042.93, name: 'Voice report',          vi: 'Ảnh hưởng của thi công Metro số 2',
       desc: 'Phóng viên Phúc Thành kết nối từ công trường Metro số 2, có phỏng vấn người tham gia giao thông.' },
-    { code: '09', start: 1098, name: 'Listener interaction',  vi: 'Thính giả phản ánh tại Bình Thạnh',
+    { code: '09', start: 1150.7,  name: 'Listener interaction',  vi: 'Thính giả phản ánh tại Bình Thạnh',
       desc: 'Cuộc gọi của anh Minh về tình hình giao thông khu vực Bình Thạnh, sau đó MC đưa ra khuyến cáo.' },
-    { code: '10', start: 1328, name: 'Closing',               vi: 'Tổng hợp thông tin, chào kết',
+    { code: '10', start: 1382.2,  name: 'Closing',               vi: 'Tổng hợp thông tin, chào kết',
       desc: 'Tóm tắt các lưu ý quan trọng trong ngày và nhạc kết chương trình.' }
   ],
 
@@ -111,9 +111,9 @@ window.DTFM_CONFIG = {
       title: 'Bản tin sáng 5/12: Festival OCOP, Marathon và Metro số 2',
       tag: 'Bản tin sáng',
       date: '2026-12-05',
-      duration: '23:53',
+      duration: '24:48',
       description: 'MC Hà Phương cùng phóng viên Minh Khôi, Phúc Thành cập nhật các tuyến cấm xe quanh Festival OCOP, Giải Marathon, công trường Metro số 2 và phản ánh của thính giả tại Bình Thạnh.',
-      audio: 'audio/ban-tin-sang.mp3',
+      audio: 'audio/ban-tin-sang.mp3?v=7-1912',
       cover: '',
       transcript: 'ban-tin-sang',
       host: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',

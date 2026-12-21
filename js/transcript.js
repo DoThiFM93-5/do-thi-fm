@@ -29,6 +29,11 @@
     loading[name] = [cb];
     var s = document.createElement('script');
     s.src = 'js/loi/' + encodeURIComponent(name) + '.js';
+    var live = (window.DTFM_CONFIG || {}).LIVE;
+    if (live && name === live.transcript && live.audio) {
+      var version = live.audio.match(/[?&]v=([a-zA-Z0-9_-]+)/);
+      if (version) s.src += '?v=' + version[1];
+    }
     s.async = true;
     function done() {
       var list = loading[name] || [];

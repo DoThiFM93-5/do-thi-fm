@@ -125,7 +125,7 @@ window.DTFM_CONFIG = {
       tag: 'Bản rút gọn',
       date: '2026-12-05',
       duration: '08:18',
-      description: 'Một chị đi xe máy kể với Minh Khôi vì sao có hôm đường đến chỗ làm mất gấp đôi thời gian. Phúc Thành hỏi chuyện người dân bên công trường Metro số 2, còn anh Minh gọi về phòng thu từ Bình Thạnh.',
+      description: 'Gần chợ Bến Thành, một chị đi xe máy kể với Minh Khôi vì sao có hôm chị mất gấp đôi thời gian đi làm. Phúc Thành hỏi chuyện người dân bên công trường Metro số 2. Từ phòng thu, Hà Phương gọi cho anh Minh ở Bình Thạnh.',
       audio: 'audio/ban-tin-sang-rut-gon.mp3',
       cover: 'img/ban-tin-sang-rut-gon.svg',
       transcript: 'ban-tin-sang-rut-gon',

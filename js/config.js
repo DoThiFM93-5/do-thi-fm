@@ -119,6 +119,31 @@ window.DTFM_CONFIG = {
       host: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',
       chapters: true      // hiện danh sách 10 phần (SECTIONS) ở trang riêng
     },
+    {
+      id: 'ban-tin-sang-rut-gon',
+      title: 'Bản tin sáng 5/12 – Đi làm mất 20 hay 40 phút?',
+      tag: 'Bản rút gọn',
+      date: '2026-12-05',
+      duration: '08:18',
+      description: 'Một chị đi xe máy kể với Minh Khôi vì sao có hôm đường đến chỗ làm mất gấp đôi thời gian. Phúc Thành hỏi chuyện người dân bên công trường Metro số 2, còn anh Minh gọi về phòng thu từ Bình Thạnh.',
+      audio: 'audio/ban-tin-sang-rut-gon.mp3',
+      cover: 'img/ban-tin-sang-rut-gon.svg',
+      transcript: 'ban-tin-sang-rut-gon',
+      host: 'MC Hà Phương · Phóng viên Minh Khôi, Phúc Thành',
+      chapters: [
+        { code: '01', start: 0,      vi: 'Từ 20 phút đến 40 phút đi làm', name: 'Tiếng nói người đi đường' },
+        { code: '02', start: 15.76,  vi: 'Giao thông buổi sáng', name: 'Nhạc hiệu và lời chào của Hà Phương' },
+        { code: '03', start: 35.58,  vi: 'Các điểm nóng sáng 5/12', name: 'Điểm tin giao thông' },
+        { code: '04', start: 91.27,  vi: 'Chiều lưu thông mới trên đường Cách Mạng Tháng Tám', name: 'Gợi ý đường vào trung tâm' },
+        { code: '05', start: 120.54, vi: 'Đón người thân ở Tân Sơn Nhất', name: 'Thông tin sân bay' },
+        { code: '06', start: 139.34, vi: 'Sting', name: 'Trích quảng cáo do nhóm thực hiện' },
+        { code: '07', start: 173.40, vi: 'Khi đường Lê Lợi tạm ngưng lưu thông', name: 'Minh Khôi phỏng vấn gần chợ Bến Thành' },
+        { code: '08', start: 234.71, vi: 'Giải Marathon và lối vào Thảo Cầm Viên', name: 'Hướng dẫn đi lại' },
+        { code: '09', start: 260.45, vi: 'Đi vòng mua đồ ăn', name: 'Phúc Thành phỏng vấn tại công trường Metro số 2' },
+        { code: '10', start: 334.73, vi: 'Cuộc gọi từ Bình Thạnh', name: 'Thính giả phản ánh tình hình gần hẻm 294 Xô Viết Nghệ Tĩnh' },
+        { code: '11', start: 461.72, vi: 'Chậm lại một chút', name: 'Lời nhắn cuối chương trình' }
+      ]
+    },
     // TODO: nhóm cập nhật – ngày phát và mô tả các bài dưới đây đang để tạm, sửa lại cho đúng nội dung từng bài
     {
       id: 'nhip-dap-giao-thong',

@@ -85,9 +85,13 @@
 
   /* Ảnh bìa: nếu item có cover thì dùng ảnh, không thì tự vẽ SVG */
   var coverSeq = 0;
+  // Tập dùng ảnh riêng không làm thay đổi mẫu bìa tự vẽ của những tập sau.
+  function coverIndex(i) {
+    return (CFG.ARCHIVE || []).slice(0, i).filter(function (it) { return !it.cover; }).length;
+  }
   function cover(item, i) {
     if (item && item.cover) return '<img src="' + esc(item.cover) + '" alt="" loading="lazy">';
-    i = Math.abs(Number(i) || 0);
+    i = coverIndex(i);
     // Chỉ 2 màu của logo: nền vàng + hình đen, hoặc nền đen + hình vàng (xen kẽ)
     var Y = '#FFC20E', K = '#0B0B0B';
     var dark = i % 2 === 1;
@@ -905,7 +909,7 @@
   /* Ảnh bìa vuông tự vẽ (khi chương trình chưa có ảnh): chỉ dùng vàng – đen */
   function squareCover(it, i) {
     if (it && it.cover) return '<img src="' + esc(it.cover) + '" alt="" loading="lazy">';
-    var dark = Math.abs(Number(i) || 0) % 2 === 1;
+    var dark = coverIndex(i) % 2 === 1;
     var bg = dark ? '#0B0B0B' : '#FFC20E', ink = dark ? '#FFC20E' : '#0B0B0B';
     var rings = [28, 52, 76, 100, 124].map(function (r, k) {
       return '<circle cx="164" cy="44" r="' + r + '" fill="none" stroke="' + ink + '" stroke-width="5" opacity="' + (0.9 - k * 0.16).toFixed(2) + '"/>';
@@ -937,11 +941,12 @@
     var others = archiveList().filter(function (x) { return x.it.id !== it.id; });
 
     var chapters = '';
-    if (it.chapters && (CFG.SECTIONS || []).length) {
+    var sections = it.chapters === true ? CFG.SECTIONS : it.chapters;
+    if (Array.isArray(sections) && sections.length) {
       chapters = '<section class="prog-block" aria-labelledby="prog-ch-title">' +
         '<h2 class="prog-block__title" id="prog-ch-title">Các phần trong chương trình</h2>' +
         '<ol class="chapters prog-chapters" id="prog-chapters">' +
-        CFG.SECTIONS.slice().sort(function (a, b) { return a.start - b.start; }).map(function (s) {
+        sections.slice().sort(function (a, b) { return a.start - b.start; }).map(function (s) {
           return '<li class="chapter"><button type="button" class="chapter__btn" data-prog-seek="' + Number(s.start) + '" data-start="' + Number(s.start) + '">' +
             '<span class="chapter__code">' + esc(s.code) + '</span>' +
             '<span class="chapter__body"><strong>' + esc(s.vi || s.name) + '</strong><span>' + esc(s.name) + '</span></span>' +
